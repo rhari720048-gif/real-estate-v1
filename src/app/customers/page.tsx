@@ -7,7 +7,7 @@ import {
   Search,
   Phone,
   MapPin,
-  Sparkles,
+  SlidersHorizontal,
   Pencil,
   Trash2,
 } from "lucide-react";
@@ -47,6 +47,9 @@ interface MatchItem {
   matchReasons: string[];
 }
 
+const inputClass =
+  "w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10";
+
 export default function CustomersPage() {
   const { t } = useBroker();
   const [items, setItems] = useState<Customer[]>([]);
@@ -57,15 +60,14 @@ export default function CustomersPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Customer | null>(null);
   const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState("");
 
-  // Matching modal
   const [matchOpen, setMatchOpen] = useState(false);
   const [matchCustomer, setMatchCustomer] = useState<Customer | null>(null);
   const [matches, setMatches] = useState<MatchItem[]>([]);
   const [matchLoading, setMatchLoading] = useState(false);
 
-  // Form
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [customerType, setCustomerType] =
@@ -127,6 +129,7 @@ export default function CustomersPage() {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
     setError("");
 
@@ -144,28 +147,36 @@ export default function CustomersPage() {
     const url = editing ? `/api/customers/${editing.id}` : "/api/customers";
     const method = editing ? "PATCH" : "POST";
 
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-    if (!res.ok) {
-      const d = await res.json();
-      setError(d.error ?? "Failed to save");
+      if (!res.ok) {
+        const d = await res.json();
+        setError(d.error ?? "Failed to save customer");
+        return;
+      }
+
+      setFormOpen(false);
+      await loadCustomers();
+    } finally {
       setSaving(false);
-      return;
     }
-
-    setSaving(false);
-    setFormOpen(false);
-    loadCustomers();
   };
 
   const handleDelete = async (id: number) => {
+    if (busyId === id) return;
     if (!window.confirm(t.customers.deleteConfirm)) return;
-    await fetch(`/api/customers/${id}`, { method: "DELETE" });
-    loadCustomers();
+    setBusyId(id);
+    try {
+      await fetch(`/api/customers/${id}`, { method: "DELETE" });
+      await loadCustomers();
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const openMatching = async (c: Customer) => {
@@ -185,41 +196,43 @@ export default function CustomersPage() {
   return (
     <AppShell>
       <PageWrapper>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200/80 pb-5">
           <div>
-            <h1 className="text-2xl font-black text-slate-900">
+            <p className="text-xs font-medium text-neutral-500">
+              {t.customers.subtitle}
+            </p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
               {t.customers.title}
             </h1>
-            <p className="text-sm text-slate-500">{t.customers.subtitle}</p>
           </div>
           <TactileButton onClick={openCreate}>
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             {t.customers.add}
           </TactileButton>
         </div>
 
-        <SpringCard className="p-4">
+        <SpringCard className="p-3.5">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.customers.searchPlaceholder}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 pl-9 pr-3.5 py-2 text-xs text-neutral-900 outline-none focus:border-neutral-900 focus:bg-white"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {(["all", "buyer", "tenant", "seller"] as const).map((tp) => (
                 <button
                   key={tp}
                   type="button"
                   onClick={() => setTypeFilter(tp)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold capitalize cursor-pointer transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
                     typeFilter === tp
-                      ? "bg-teal-700 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-neutral-900 text-white"
+                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70"
                   }`}
                 >
                   {tp}
@@ -234,33 +247,33 @@ export default function CustomersPage() {
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="h-44 animate-pulse rounded-2xl bg-slate-200/70"
+                className="h-44 animate-pulse rounded-xl bg-neutral-200/70"
               />
             ))}
           </div>
         ) : items.length === 0 ? (
           <SpringCard className="p-10 text-center">
-            <Users className="mx-auto h-10 w-10 text-slate-300" />
-            <p className="mt-3 text-sm font-semibold text-slate-500">
+            <Users className="mx-auto h-8 w-8 text-neutral-300" />
+            <p className="mt-3 text-xs font-medium text-neutral-500">
               {t.customers.empty}
             </p>
           </SpringCard>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {items.map((c, idx) => (
-              <SpringCard key={c.id} delay={idx * 0.04} className="p-5">
+              <SpringCard key={c.id} delay={idx * 0.03} className="p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-slate-900">
+                      <h3 className="text-sm font-semibold text-neutral-900">
                         {c.name}
                       </h3>
-                      <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold uppercase text-teal-800">
+                      <span className="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium uppercase text-neutral-600">
                         {c.customerType}
                       </span>
                     </div>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                      <Phone className="h-3.5 w-3.5 text-teal-600" />
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-neutral-600 tabular-nums">
+                      <Phone className="h-3.5 w-3.5 text-neutral-400" />
                       {c.phone}
                     </p>
                   </div>
@@ -269,30 +282,31 @@ export default function CustomersPage() {
                       type="button"
                       onClick={() => openEdit(c)}
                       aria-label="Edit customer"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-700 cursor-pointer"
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
+                      disabled={busyId === c.id}
                       onClick={() => handleDelete(c.id)}
                       aria-label="Delete customer"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-600">
+                <div className="mt-3 flex flex-wrap gap-3 text-xs text-neutral-500">
                   {c.preferredLocation && (
                     <span className="flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                      <MapPin className="h-3.5 w-3.5 text-neutral-400" />
                       {c.preferredLocation}
                     </span>
                   )}
                   {(c.budgetMin || c.budgetMax) && (
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-medium text-neutral-800 tabular-nums">
                       Budget: {c.budgetMin ? formatCompactINR(c.budgetMin) : "0"}{" "}
                       – {c.budgetMax ? formatCompactINR(c.budgetMax) : "Any"}
                     </span>
@@ -300,21 +314,21 @@ export default function CustomersPage() {
                 </div>
 
                 {c.requirementNotes && (
-                  <p className="mt-2.5 text-xs text-slate-500 line-clamp-2">
+                  <p className="mt-2.5 text-xs text-neutral-500 line-clamp-2">
                     {c.requirementNotes}
                   </p>
                 )}
 
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                  <span className="text-[11px] font-semibold text-slate-400">
+                <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-3">
+                  <span className="text-[11px] text-neutral-400 tabular-nums">
                     {c.leads?.length ?? 0} linked lead(s)
                   </span>
                   <TactileButton
                     variant="secondary"
                     onClick={() => openMatching(c)}
-                    className="!min-h-[36px] !px-3 !py-1.5 !text-xs"
+                    className="!min-h-[32px] !px-2.5 !py-1 !text-xs"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+                    <SlidersHorizontal className="h-3 w-3 text-neutral-500" />
                     {t.customers.matchProperties}
                   </TactileButton>
                 </div>
@@ -332,32 +346,32 @@ export default function CustomersPage() {
           <form onSubmit={handleSave} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Name *
                 </label>
                 <input
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Phone *
                 </label>
                 <input
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Customer Type
                 </label>
                 <select
@@ -365,7 +379,7 @@ export default function CustomersPage() {
                   onChange={(e) =>
                     setCustomerType(e.target.value as Customer["customerType"])
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 >
                   <option value="buyer">Buyer</option>
                   <option value="tenant">Tenant</option>
@@ -373,13 +387,13 @@ export default function CustomersPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Preferred Property Type
                 </label>
                 <select
                   value={preferredPropertyType}
                   onChange={(e) => setPreferredPropertyType(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 >
                   <option value="">Any</option>
                   <option value="apartment">Apartment</option>
@@ -393,7 +407,7 @@ export default function CustomersPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Min Budget (₹)
                 </label>
                 <input
@@ -401,11 +415,11 @@ export default function CustomersPage() {
                   min={0}
                   value={budgetMin}
                   onChange={(e) => setBudgetMin(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Max Budget (₹)
                 </label>
                 <input
@@ -413,37 +427,39 @@ export default function CustomersPage() {
                   min={0}
                   value={budgetMax}
                   onChange={(e) => setBudgetMax(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                 Preferred Location
               </label>
               <input
                 value={preferredLocation}
                 onChange={(e) => setPreferredLocation(e.target.value)}
                 placeholder="Anna Nagar, OMR, ECR..."
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                 Requirement Notes
               </label>
               <textarea
                 rows={3}
                 value={requirementNotes}
                 onChange={(e) => setRequirementNotes(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                className={inputClass}
               />
             </div>
 
             {error && (
-              <p className="text-xs font-semibold text-rose-600">{error}</p>
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                {error}
+              </p>
             )}
 
             <div className="flex justify-end gap-2 pt-2">
@@ -454,7 +470,7 @@ export default function CustomersPage() {
                 {t.common.cancel}
               </TactileButton>
               <TactileButton type="submit" disabled={saving}>
-                {saving ? "..." : t.common.save}
+                {saving ? "Saving..." : t.common.save}
               </TactileButton>
             </div>
           </form>
@@ -468,11 +484,11 @@ export default function CustomersPage() {
           maxWidth="max-w-xl"
         >
           {matchLoading ? (
-            <p className="py-8 text-center text-sm text-slate-500">
+            <p className="py-8 text-center text-xs text-neutral-500">
               {t.common.loading}
             </p>
           ) : matches.length === 0 ? (
-            <p className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">
+            <p className="rounded-xl bg-neutral-50 p-6 text-center text-xs text-neutral-500">
               {t.customers.noMatches}
             </p>
           ) : (
@@ -480,21 +496,21 @@ export default function CustomersPage() {
               {matches.map((m) => (
                 <div
                   key={m.property.id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                  className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900">
+                      <h4 className="text-sm font-medium text-neutral-900">
                         {m.property.title}
                       </h4>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {m.property.location} •{" "}
-                        <span className="font-bold text-teal-800">
+                      <p className="text-xs text-neutral-500 mt-0.5 tabular-nums">
+                        {m.property.location} ·{" "}
+                        <span className="font-semibold text-neutral-900">
                           {formatCompactINR(m.property.price)}
                         </span>
                       </p>
                     </div>
-                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
+                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 tabular-nums">
                       {m.matchScore}% Match
                     </span>
                   </div>
@@ -502,7 +518,7 @@ export default function CustomersPage() {
                     {m.matchReasons.map((r) => (
                       <span
                         key={r}
-                        className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 border border-slate-200"
+                        className="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-600"
                       >
                         ✓ {r}
                       </span>

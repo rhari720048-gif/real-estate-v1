@@ -15,7 +15,6 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { PublicPortal } from "@/components/PublicPortal";
 import { useBroker } from "@/context/BrokerContext";
 import { PageWrapper, SpringCard, TactileButton } from "@/components/MotionPrimitives";
 import { formatDate } from "@/lib/format";
@@ -61,9 +60,10 @@ interface DashboardData {
 }
 
 export default function DashboardPage() {
-  const { broker, loading: brokerLoading, t } = useBroker();
+  const { broker, t } = useBroker();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<number | null>(null);
 
   const loadDashboard = useCallback(async () => {
     if (!broker) return;
@@ -81,17 +81,19 @@ export default function DashboardPage() {
     }
   }, [broker, loadDashboard]);
 
-  if (!brokerLoading && !broker) {
-    return <PublicPortal />;
-  }
-
   const markFollowupDone = async (leadId: number) => {
-    await fetch(`/api/leads/${leadId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nextFollowupDate: null, status: "contacted" }),
-    });
-    loadDashboard();
+    if (busyId === leadId) return;
+    setBusyId(leadId);
+    try {
+      await fetch(`/api/leads/${leadId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nextFollowupDate: null, status: "contacted" }),
+      });
+      await loadDashboard();
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const dismissNotifications = async () => {
@@ -259,8 +261,9 @@ export default function DashboardPage() {
                       </a>
                       <button
                         type="button"
+                        disabled={busyId === f.id}
                         onClick={() => markFollowupDone(f.id)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-neutral-900 px-2.5 text-xs font-medium text-white hover:bg-neutral-800 cursor-pointer"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-neutral-900 px-2.5 text-xs font-medium text-white hover:bg-neutral-800 cursor-pointer disabled:opacity-50"
                       >
                         <Check className="h-3 w-3" />
                         {t.dashboard.markDone}

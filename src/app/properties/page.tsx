@@ -39,6 +39,9 @@ interface Property {
 const DEFAULT_PHOTO =
   "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80";
 
+const inputClass =
+  "w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10";
+
 export default function PropertiesPage() {
   const { t } = useBroker();
   const [items, setItems] = useState<Property[]>([]);
@@ -51,9 +54,9 @@ export default function PropertiesPage() {
   const [editing, setEditing] = useState<Property | null>(null);
   const [viewing, setViewing] = useState<Property | null>(null);
   const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState("");
 
-  // Form fields
   const [title, setTitle] = useState("");
   const [propertyType, setPropertyType] = useState<Property["propertyType"]>("apartment");
   const [transactionType, setTransactionType] = useState<Property["transactionType"]>("sale");
@@ -121,6 +124,7 @@ export default function PropertiesPage() {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
     setError("");
 
@@ -140,76 +144,87 @@ export default function PropertiesPage() {
     const url = editing ? `/api/properties/${editing.id}` : "/api/properties";
     const method = editing ? "PATCH" : "POST";
 
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-    if (!res.ok) {
-      const d = await res.json();
-      setError(d.error ?? "Failed to save");
+      if (!res.ok) {
+        const d = await res.json();
+        setError(d.error ?? "Failed to save property");
+        return;
+      }
+
+      setFormOpen(false);
+      await loadProperties();
+    } finally {
       setSaving(false);
-      return;
     }
-
-    setSaving(false);
-    setFormOpen(false);
-    loadProperties();
   };
 
   const handleDelete = async (id: number) => {
+    if (busyId === id) return;
     if (!window.confirm(t.properties.deleteConfirm)) return;
-    await fetch(`/api/properties/${id}`, { method: "DELETE" });
-    loadProperties();
+    setBusyId(id);
+    try {
+      await fetch(`/api/properties/${id}`, { method: "DELETE" });
+      await loadProperties();
+    } finally {
+      setBusyId(null);
+    }
   };
 
-  const statusBadge = (s: Property["status"]) => {
-    if (s === "available") return "bg-emerald-100 text-emerald-800";
-    if (s === "sold") return "bg-slate-200 text-slate-700";
-    return "bg-sky-100 text-sky-800";
+  const statusDot = (s: Property["status"]) => {
+    if (s === "available") return "bg-emerald-500";
+    if (s === "rented") return "bg-amber-500";
+    return "bg-neutral-400";
   };
 
   return (
     <AppShell>
       <PageWrapper>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Unified Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200/80 pb-5">
           <div>
-            <h1 className="text-2xl font-black text-slate-900">
+            <p className="text-xs font-medium text-neutral-500">
+              {t.properties.subtitle}
+            </p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
               {t.properties.title}
             </h1>
-            <p className="text-sm text-slate-500">{t.properties.subtitle}</p>
           </div>
           <TactileButton onClick={openCreate}>
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             {t.properties.add}
           </TactileButton>
         </div>
 
         {/* Search & Filters */}
-        <SpringCard className="p-4">
+        <SpringCard className="p-3.5">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.properties.searchPlaceholder}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 pl-9 pr-3.5 py-2 text-xs text-neutral-900 outline-none focus:border-neutral-900 focus:bg-white"
               />
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {(["all", "available", "sold", "rented"] as const).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold capitalize cursor-pointer transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
                     statusFilter === st
-                      ? "bg-teal-700 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-neutral-900 text-white"
+                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70"
                   }`}
                 >
                   {st}
@@ -220,10 +235,10 @@ export default function PropertiesPage() {
                   key={tx}
                   type="button"
                   onClick={() => setTxFilter(tx)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold capitalize cursor-pointer transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
                     txFilter === tx
-                      ? "bg-sky-700 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-neutral-900 text-white"
+                      : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
                   }`}
                 >
                   {tx === "all" ? "Sale & Rent" : tx}
@@ -239,14 +254,14 @@ export default function PropertiesPage() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-72 animate-pulse rounded-2xl bg-slate-200/70"
+                className="h-72 animate-pulse rounded-xl bg-neutral-200/70"
               />
             ))}
           </div>
         ) : items.length === 0 ? (
           <SpringCard className="p-10 text-center">
-            <Building2 className="mx-auto h-10 w-10 text-slate-300" />
-            <p className="mt-3 text-sm font-semibold text-slate-500">
+            <Building2 className="mx-auto h-8 w-8 text-neutral-300" />
+            <p className="mt-3 text-xs font-medium text-neutral-500">
               {t.properties.empty}
             </p>
           </SpringCard>
@@ -255,85 +270,87 @@ export default function PropertiesPage() {
             {items.map((p, idx) => (
               <SpringCard
                 key={p.id}
-                delay={idx * 0.04}
+                delay={idx * 0.03}
                 className="overflow-hidden flex flex-col"
               >
-                <div className="relative h-44 w-full bg-slate-100">
+                <div className="relative h-44 w-full bg-neutral-100">
                   <img
                     src={p.photos?.[0] || DEFAULT_PHOTO}
                     alt={p.title}
                     className="h-full w-full object-cover"
                   />
                   <div className="absolute top-3 left-3 flex gap-1.5">
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase shadow-xs ${statusBadge(
-                        p.status
-                      )}`}
-                    >
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-medium capitalize text-neutral-800 shadow-xs">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${statusDot(
+                          p.status
+                        )}`}
+                      />
                       {p.status}
                     </span>
-                    <span className="rounded-full bg-slate-900/75 px-2.5 py-1 text-[11px] font-bold uppercase text-white backdrop-blur-sm">
+                    <span className="rounded-md bg-neutral-900/85 px-2 py-0.5 text-[11px] font-medium uppercase text-white">
                       {p.transactionType}
                     </span>
                   </div>
                 </div>
 
-                <div className="p-5 flex-1 flex flex-col">
-                  <p className="text-lg font-black text-teal-800">
+                <div className="p-4 flex-1 flex flex-col">
+                  <p className="text-lg font-semibold text-neutral-900 tabular-nums">
                     {formatCompactINR(p.price)}
                     {p.transactionType === "rent" ? (
-                      <span className="text-xs font-semibold text-slate-500">
+                      <span className="text-xs font-normal text-neutral-500">
                         {" "}
                         /mo
                       </span>
                     ) : null}
                   </p>
-                  <h3 className="mt-1 text-base font-bold text-slate-900 line-clamp-1">
+                  <h3 className="mt-1 text-sm font-medium text-neutral-900 line-clamp-1">
                     {p.title}
                   </h3>
-                  <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
-                    <MapPin className="h-3.5 w-3.5 text-teal-600 shrink-0" />
+                  <p className="mt-1 flex items-center gap-1 text-xs text-neutral-500">
+                    <MapPin className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
                     <span className="truncate">{p.location}</span>
                   </p>
 
-                  <div className="mt-3 flex items-center gap-4 text-xs font-semibold text-slate-600">
+                  <div className="mt-3 flex items-center gap-4 text-xs text-neutral-600 tabular-nums">
                     {p.area && (
                       <span className="flex items-center gap-1">
-                        <Maximize2 className="h-3.5 w-3.5 text-slate-400" />
+                        <Maximize2 className="h-3.5 w-3.5 text-neutral-400" />
                         {p.area}
                       </span>
                     )}
                     {p.bedrooms != null && (
                       <span className="flex items-center gap-1">
-                        <BedDouble className="h-3.5 w-3.5 text-slate-400" />
+                        <BedDouble className="h-3.5 w-3.5 text-neutral-400" />
                         {p.bedrooms} {t.properties.bedrooms}
                       </span>
                     )}
                   </div>
 
-                  <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100">
+                  <div className="mt-auto pt-4 flex items-center justify-between border-t border-neutral-100">
                     <button
                       type="button"
                       onClick={() => setViewing(p)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 hover:text-neutral-900 cursor-pointer"
                     >
-                      <Eye className="h-3.5 w-3.5" />
+                      <Eye className="h-3.5 w-3.5 text-neutral-400" />
                       {t.common.viewDetails}
                     </button>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => openEdit(p)}
                         aria-label="Edit property"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-700 cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
+                        disabled={busyId === p.id}
                         onClick={() => handleDelete(p.id)}
                         aria-label="Delete property"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -353,7 +370,7 @@ export default function PropertiesPage() {
         >
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                 Property Title *
               </label>
               <input
@@ -361,13 +378,13 @@ export default function PropertiesPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Skyline 3BHK Apartment"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                className={inputClass}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Property Type
                 </label>
                 <select
@@ -375,7 +392,7 @@ export default function PropertiesPage() {
                   onChange={(e) =>
                     setPropertyType(e.target.value as Property["propertyType"])
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 >
                   <option value="apartment">Apartment</option>
                   <option value="villa">Villa</option>
@@ -386,7 +403,7 @@ export default function PropertiesPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Transaction
                 </label>
                 <select
@@ -396,7 +413,7 @@ export default function PropertiesPage() {
                       e.target.value as Property["transactionType"]
                     )
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 >
                   <option value="sale">Sale</option>
                   <option value="rent">Rent</option>
@@ -406,7 +423,7 @@ export default function PropertiesPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Price (₹) *
                 </label>
                 <input
@@ -416,11 +433,11 @@ export default function PropertiesPage() {
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   placeholder="9500000"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Status
                 </label>
                 <select
@@ -428,7 +445,7 @@ export default function PropertiesPage() {
                   onChange={(e) =>
                     setStatus(e.target.value as Property["status"])
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 >
                   <option value="available">Available</option>
                   <option value="sold">Sold</option>
@@ -438,7 +455,7 @@ export default function PropertiesPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                 Location *
               </label>
               <input
@@ -446,24 +463,24 @@ export default function PropertiesPage() {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="Anna Nagar, Chennai"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                className={inputClass}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Area (sq.ft)
                 </label>
                 <input
                   value={area}
                   onChange={(e) => setArea(e.target.value)}
                   placeholder="1680 sq.ft"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Bedrooms (optional)
                 </label>
                 <input
@@ -472,13 +489,13 @@ export default function PropertiesPage() {
                   value={bedrooms}
                   onChange={(e) => setBedrooms(e.target.value)}
                   placeholder="3"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                 Photo URL (optional)
               </label>
               <input
@@ -486,24 +503,26 @@ export default function PropertiesPage() {
                 value={photoUrl}
                 onChange={(e) => setPhotoUrl(e.target.value)}
                 placeholder="https://images.unsplash.com/..."
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                 Description
               </label>
               <textarea
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                className={inputClass}
               />
             </div>
 
             {error && (
-              <p className="text-xs font-semibold text-rose-600">{error}</p>
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                {error}
+              </p>
             )}
 
             <div className="flex justify-end gap-2 pt-2">
@@ -514,7 +533,7 @@ export default function PropertiesPage() {
                 {t.common.cancel}
               </TactileButton>
               <TactileButton type="submit" disabled={saving}>
-                {saving ? "..." : t.common.save}
+                {saving ? "Saving..." : t.common.save}
               </TactileButton>
             </div>
           </form>
@@ -532,40 +551,47 @@ export default function PropertiesPage() {
               <img
                 src={viewing.photos?.[0] || DEFAULT_PHOTO}
                 alt={viewing.title}
-                className="h-56 w-full rounded-2xl object-cover"
+                className="h-56 w-full rounded-xl object-cover"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-2xl font-black text-teal-800">
+                <p className="text-2xl font-semibold text-neutral-900 tabular-nums">
                   {formatCompactINR(viewing.price)}
                 </p>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${statusBadge(
-                    viewing.status
-                  )}`}
-                >
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-medium capitalize text-neutral-700">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${statusDot(
+                      viewing.status
+                    )}`}
+                  />
                   {viewing.status}
                 </span>
               </div>
-              <p className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-teal-600" />
+              <p className="text-xs font-medium text-neutral-600 flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-neutral-400" />
                 {viewing.location}
               </p>
-              <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 text-xs font-semibold text-slate-700">
+              <div className="grid grid-cols-3 gap-2 rounded-xl border border-neutral-100 bg-neutral-50 p-3 text-xs">
                 <div>
-                  <span className="text-slate-400 block">Type</span>
-                  <span className="capitalize">{viewing.propertyType}</span>
+                  <span className="text-neutral-400 block">Type</span>
+                  <span className="font-medium capitalize text-neutral-900">
+                    {viewing.propertyType}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Area</span>
-                  <span>{viewing.area || "—"}</span>
+                  <span className="text-neutral-400 block">Area</span>
+                  <span className="font-medium text-neutral-900">
+                    {viewing.area || "—"}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Bedrooms</span>
-                  <span>{viewing.bedrooms ?? "—"}</span>
+                  <span className="text-neutral-400 block">Bedrooms</span>
+                  <span className="font-medium text-neutral-900 tabular-nums">
+                    {viewing.bedrooms ?? "—"}
+                  </span>
                 </div>
               </div>
               {viewing.description && (
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-xs text-neutral-600 leading-relaxed">
                   {viewing.description}
                 </p>
               )}

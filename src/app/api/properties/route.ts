@@ -58,6 +58,25 @@ export async function POST(req: NextRequest) {
     }
 
     const d = parsed.data;
+    const [existing] = await db
+      .select({ id: properties.id })
+      .from(properties)
+      .where(
+        and(
+          eq(properties.brokerId, broker!.id),
+          eq(properties.title, d.title),
+          eq(properties.location, d.location)
+        )
+      )
+      .limit(1);
+
+    if (existing) {
+      return jsonError(
+        "A property with this title and location already exists.",
+        409
+      );
+    }
+
     const [created] = await db
       .insert(properties)
       .values({

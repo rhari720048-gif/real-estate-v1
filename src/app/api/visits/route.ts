@@ -66,6 +66,27 @@ export async function POST(req: NextRequest) {
       return jsonError("Customer or property not found", 404);
     }
 
+    const [existingVisit] = await db
+      .select({ id: siteVisits.id })
+      .from(siteVisits)
+      .where(
+        and(
+          eq(siteVisits.brokerId, broker!.id),
+          eq(siteVisits.customerId, d.customerId),
+          eq(siteVisits.propertyId, d.propertyId),
+          eq(siteVisits.visitDate, d.visitDate),
+          eq(siteVisits.visitTime, d.visitTime)
+        )
+      )
+      .limit(1);
+
+    if (existingVisit) {
+      return jsonError(
+        "This site visit is already scheduled for that date and time.",
+        409
+      );
+    }
+
     const [created] = await db
       .insert(siteVisits)
       .values({

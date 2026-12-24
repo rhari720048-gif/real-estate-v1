@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { customers, leads, notifications, properties } from "@/db/schema";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { requireAuth, jsonError, getClientIp } from "@/lib/api-utils";
 import { leadSchema } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
@@ -81,13 +81,37 @@ export async function POST(req: NextRequest) {
     }
 
     const today = new Date().toISOString().split("T")[0];
+    const enquiryDate = d.enquiryDate ?? today;
+
+    const [existingLead] = await db
+      .select({ id: leads.id })
+      .from(leads)
+      .where(
+        and(
+          eq(leads.brokerId, broker!.id),
+          eq(leads.customerId, d.customerId),
+          eq(leads.enquiryDate, enquiryDate),
+          d.propertyId
+            ? eq(leads.propertyId, d.propertyId)
+            : isNull(leads.propertyId)
+        )
+      )
+      .limit(1);
+
+    if (existingLead) {
+      return jsonError(
+        "An enquiry for this customer and date already exists.",
+        409
+      );
+    }
+
     const [created] = await db
       .insert(leads)
       .values({
         brokerId: broker!.id,
         customerId: d.customerId,
         propertyId: d.propertyId ?? null,
-        enquiryDate: d.enquiryDate ?? today,
+        enquiryDate,
         source: d.source,
         status: d.status,
         notes: d.notes,

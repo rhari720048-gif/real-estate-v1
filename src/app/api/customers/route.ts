@@ -65,6 +65,18 @@ export async function POST(req: NextRequest) {
     }
 
     const d = parsed.data;
+    const [existing] = await db
+      .select({ id: customers.id })
+      .from(customers)
+      .where(
+        and(eq(customers.brokerId, broker!.id), eq(customers.phone, d.phone))
+      )
+      .limit(1);
+
+    if (existing) {
+      return jsonError("A customer with this phone number already exists.", 409);
+    }
+
     const [created] = await db
       .insert(customers)
       .values({

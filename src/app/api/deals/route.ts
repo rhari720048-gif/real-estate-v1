@@ -73,6 +73,21 @@ export async function POST(req: NextRequest) {
       return jsonError("Customer or property not found", 404);
     }
 
+    const [existingDeal] = await db
+      .select({ id: deals.id })
+      .from(deals)
+      .where(
+        and(eq(deals.brokerId, broker!.id), eq(deals.propertyId, d.propertyId))
+      )
+      .limit(1);
+
+    if (existingDeal) {
+      return jsonError(
+        "A deal for this property has already been recorded.",
+        409
+      );
+    }
+
     const agreed = d.agreedCommission;
     const received = Math.min(d.receivedAmount, agreed);
     const pending = Math.max(0, agreed - received);

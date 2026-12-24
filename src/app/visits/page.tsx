@@ -5,8 +5,8 @@ import {
   CalendarCheck2,
   Plus,
   Clock,
-  CheckCircle2,
-  XCircle,
+  Check,
+  X,
   MapPin,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -39,6 +39,9 @@ interface OptionItem {
   title?: string;
 }
 
+const inputClass =
+  "w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10";
+
 export default function VisitsPage() {
   const { t } = useBroker();
   const [visits, setVisits] = useState<Visit[]>([]);
@@ -54,6 +57,8 @@ export default function VisitsPage() {
   const [visitTime, setVisitTime] = useState("10:30");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [error, setError] = useState("");
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -74,65 +79,92 @@ export default function VisitsPage() {
 
   const handleSchedule = async (e: FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
-    const res = await fetch("/api/visits", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        customerId: Number(customerId),
-        propertyId: Number(propertyId),
-        visitDate,
-        visitTime,
-        notes,
-      }),
-    });
-    setSaving(false);
-    if (res.ok) {
+    setError("");
+    try {
+      const res = await fetch("/api/visits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerId: Number(customerId),
+          propertyId: Number(propertyId),
+          visitDate,
+          visitTime,
+          notes,
+        }),
+      });
+      if (!res.ok) {
+        const d = await res.json();
+        setError(d.error ?? "Failed to schedule visit");
+        return;
+      }
       setFormOpen(false);
       setNotes("");
-      loadData();
+      await loadData();
+    } finally {
+      setSaving(false);
     }
   };
 
   const updateStatus = async (id: number, status: Visit["status"]) => {
-    await fetch(`/api/visits/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    loadData();
+    if (busyId === id) return;
+    setBusyId(id);
+    try {
+      await fetch(`/api/visits/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      await loadData();
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const filtered = visits.filter((v) =>
     tab === "upcoming" ? v.status === "scheduled" : v.status !== "scheduled"
   );
 
+  const statusDot = (s: Visit["status"]) => {
+    if (s === "completed") return "bg-emerald-500";
+    if (s === "scheduled") return "bg-amber-500";
+    return "bg-red-500";
+  };
+
   return (
     <AppShell>
       <PageWrapper>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200/80 pb-5">
           <div>
-            <h1 className="text-2xl font-black text-slate-900">
+            <p className="text-xs font-medium text-neutral-500">
+              {t.visits.subtitle}
+            </p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
               {t.visits.title}
             </h1>
-            <p className="text-sm text-slate-500">{t.visits.subtitle}</p>
           </div>
-          <TactileButton onClick={() => setFormOpen(true)}>
-            <Plus className="h-4 w-4" />
+          <TactileButton
+            onClick={() => {
+              setError("");
+              setFormOpen(true);
+            }}
+          >
+            <Plus className="h-3.5 w-3.5" />
             {t.visits.add}
           </TactileButton>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           {(["upcoming", "completed"] as const).map((tb) => (
             <button
               key={tb}
               type="button"
               onClick={() => setTab(tb)}
-              className={`rounded-xl px-4 py-2 text-xs font-bold cursor-pointer transition-colors ${
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                 tab === tb
-                  ? "bg-teal-700 text-white"
-                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                  ? "bg-neutral-900 text-white"
+                  : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
               }`}
             >
               {tb === "upcoming" ? t.visits.upcoming : t.visits.completed}
@@ -145,86 +177,86 @@ export default function VisitsPage() {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="h-24 animate-pulse rounded-2xl bg-slate-200/70"
+                className="h-24 animate-pulse rounded-xl bg-neutral-200/70"
               />
             ))}
           </div>
         ) : filtered.length === 0 ? (
           <SpringCard className="p-10 text-center">
-            <CalendarCheck2 className="mx-auto h-10 w-10 text-slate-300" />
-            <p className="mt-3 text-sm font-semibold text-slate-500">
+            <CalendarCheck2 className="mx-auto h-8 w-8 text-neutral-300" />
+            <p className="mt-3 text-xs font-medium text-neutral-500">
               {t.visits.empty}
             </p>
           </SpringCard>
         ) : (
-          <div className="space-y-3">
-            {filtered.map((v, idx) => (
-              <SpringCard key={v.id} delay={idx * 0.04} className="p-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-slate-900">
-                        {v.customerName}
-                      </h3>
+          <SpringCard className="divide-y divide-neutral-100 overflow-hidden">
+            {filtered.map((v) => (
+              <div
+                key={v.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-5 hover:bg-neutral-50/50 transition-colors"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-neutral-900">
+                      {v.customerName}
+                    </h3>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium capitalize text-neutral-700">
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
-                          v.status === "scheduled"
-                            ? "bg-indigo-100 text-indigo-800"
-                            : v.status === "completed"
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-rose-100 text-rose-700"
-                        }`}
-                      >
-                        {v.status}
-                      </span>
-                    </div>
-                    <p className="text-xs font-semibold text-teal-800">
-                      {v.propertyTitle}
-                    </p>
-                    <p className="text-xs text-slate-500 flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                      {v.propertyLocation}
-                    </p>
-                    {v.notes && (
-                      <p className="text-xs text-slate-500 pt-1">{v.notes}</p>
-                    )}
+                        className={`h-1.5 w-1.5 rounded-full ${statusDot(
+                          v.status
+                        )}`}
+                      />
+                      {v.status}
+                    </span>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-3 shrink-0">
-                    <div className="text-right">
-                      <p className="text-xs font-bold text-slate-900">
-                        {formatDate(v.visitDate)}
-                      </p>
-                      <p className="text-xs text-slate-500 flex items-center justify-end gap-1">
-                        <Clock className="h-3 w-3" /> {v.visitTime}
-                      </p>
-                    </div>
-
-                    {v.status === "scheduled" && (
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => updateStatus(v.id, "completed")}
-                          className="inline-flex h-9 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          {t.visits.markCompleted}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => updateStatus(v.id, "cancelled")}
-                          className="inline-flex h-9 items-center gap-1 rounded-xl bg-slate-100 px-3 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
-                        >
-                          <XCircle className="h-3.5 w-3.5" />
-                          {t.visits.cancel}
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  <p className="text-xs font-medium text-neutral-700">
+                    {v.propertyTitle}
+                  </p>
+                  <p className="text-xs text-neutral-500 flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-neutral-400" />
+                    {v.propertyLocation}
+                  </p>
+                  {v.notes && (
+                    <p className="text-xs text-neutral-500 pt-0.5">{v.notes}</p>
+                  )}
                 </div>
-              </SpringCard>
+
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <div className="text-right tabular-nums">
+                    <p className="text-xs font-medium text-neutral-900">
+                      {formatDate(v.visitDate)}
+                    </p>
+                    <p className="text-[11px] text-neutral-500 flex items-center justify-end gap-1 mt-0.5">
+                      <Clock className="h-3 w-3" /> {v.visitTime}
+                    </p>
+                  </div>
+
+                  {v.status === "scheduled" && (
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busyId === v.id}
+                        onClick={() => updateStatus(v.id, "completed")}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-neutral-900 px-2.5 text-xs font-medium text-white hover:bg-neutral-800 cursor-pointer disabled:opacity-50"
+                      >
+                        <Check className="h-3 w-3" />
+                        {t.visits.markCompleted}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === v.id}
+                        onClick={() => updateStatus(v.id, "cancelled")}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-600 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
+                      >
+                        <X className="h-3 w-3" />
+                        {t.visits.cancel}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
             ))}
-          </div>
+          </SpringCard>
         )}
 
         <ModalShell
@@ -234,14 +266,14 @@ export default function VisitsPage() {
         >
           <form onSubmit={handleSchedule} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                 Customer *
               </label>
               <select
                 required
                 value={customerId}
                 onChange={(e) => setCustomerId(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-600"
+                className={inputClass}
               >
                 <option value="">Select customer...</option>
                 {customers.map((c) => (
@@ -253,14 +285,14 @@ export default function VisitsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                 Property *
               </label>
               <select
                 required
                 value={propertyId}
                 onChange={(e) => setPropertyId(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-600"
+                className={inputClass}
               >
                 <option value="">Select property...</option>
                 {properties.map((p) => (
@@ -273,7 +305,7 @@ export default function VisitsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Date *
                 </label>
                 <input
@@ -281,11 +313,11 @@ export default function VisitsPage() {
                   required
                   value={visitDate}
                   onChange={(e) => setVisitDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                   Time *
                 </label>
                 <input
@@ -293,22 +325,28 @@ export default function VisitsPage() {
                   required
                   value={visitTime}
                   onChange={(e) => setVisitTime(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
                 Notes
               </label>
               <textarea
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
+                className={inputClass}
               />
             </div>
+
+            {error && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                {error}
+              </p>
+            )}
 
             <div className="flex justify-end gap-2 pt-2">
               <TactileButton
@@ -318,7 +356,7 @@ export default function VisitsPage() {
                 {t.common.cancel}
               </TactileButton>
               <TactileButton type="submit" disabled={saving}>
-                {saving ? "..." : t.common.save}
+                {saving ? "Saving..." : t.common.save}
               </TactileButton>
             </div>
           </form>

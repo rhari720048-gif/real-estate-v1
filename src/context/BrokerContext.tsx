@@ -39,11 +39,7 @@ export function BrokerProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isPublicRoute =
-    pathname === "/" ||
-    pathname === "/login" ||
-    pathname === "/enquiry" ||
-    pathname.startsWith("/enquiry/");
+  const isPublicRoute = pathname === "/login";
 
   const refreshBroker = useCallback(async () => {
     try {

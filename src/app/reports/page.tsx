@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BarChart3, Building2, BadgeIndianRupee, Clock, CheckCircle2 } from "lucide-react";
+import { Building2, BadgeIndianRupee, Clock, CheckCircle2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useBroker } from "@/context/BrokerContext";
 import { PageWrapper, SpringCard } from "@/components/MotionPrimitives";
@@ -41,99 +41,92 @@ export default function ReportsPage() {
       label: t.reports.thisMonthDeals,
       value: data ? String(data.summary.thisMonthDeals) : "—",
       icon: CheckCircle2,
-      color: "text-teal-700 bg-teal-50",
     },
     {
       label: t.reports.commissionReceived,
       value: data ? formatINR(data.summary.totalCommissionReceived) : "—",
       icon: BadgeIndianRupee,
-      color: "text-emerald-700 bg-emerald-50",
     },
     {
       label: t.reports.commissionPending,
       value: data ? formatINR(data.summary.totalCommissionPending) : "—",
       icon: Clock,
-      color: "text-amber-700 bg-amber-50",
     },
     {
       label: t.reports.activeInventory,
       value: data ? String(data.summary.activeProperties) : "—",
       icon: Building2,
-      color: "text-sky-700 bg-sky-50",
     },
   ];
 
   return (
     <AppShell>
       <PageWrapper>
-        <div>
-          <h1 className="text-2xl font-black text-slate-900">
+        <div className="border-b border-neutral-200/80 pb-5">
+          <p className="text-xs font-medium text-neutral-500">
+            {t.reports.subtitle}
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
             {t.reports.title}
           </h1>
-          <p className="text-sm text-slate-500">{t.reports.subtitle}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {cards.map((c, idx) => {
             const Icon = c.icon;
             return (
-              <SpringCard key={c.label} delay={idx * 0.05} className="p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {c.label}
-                    </p>
-                    <p className="mt-2 text-2xl font-black text-slate-900">
-                      {c.value}
-                    </p>
-                  </div>
-                  <div className={`rounded-2xl p-3 ${c.color}`}>
-                    <Icon className="h-5 w-5" />
-                  </div>
+              <SpringCard key={c.label} delay={idx * 0.04} className="p-5">
+                <div className="flex items-center justify-between text-neutral-500">
+                  <span className="text-xs font-medium">{c.label}</span>
+                  <Icon className="h-4 w-4 text-neutral-400" />
                 </div>
+                <p className="mt-3 text-2xl font-semibold tracking-tight text-neutral-900 tabular-nums">
+                  {c.value}
+                </p>
               </SpringCard>
             );
           })}
         </div>
 
-        <SpringCard delay={0.15} className="p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
-            <BarChart3 className="h-5 w-5 text-teal-700" />
-            {t.reports.monthlyBreakdown}
-          </h2>
+        <SpringCard delay={0.12} className="overflow-hidden">
+          <div className="border-b border-neutral-100 px-5 py-4">
+            <h2 className="text-sm font-semibold text-neutral-900">
+              {t.reports.monthlyBreakdown}
+            </h2>
+          </div>
 
           {!data || data.monthly.length === 0 ? (
-            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+            <p className="p-6 text-xs text-neutral-500">
               No closed deals recorded yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs font-bold uppercase text-slate-400">
-                    <th className="py-3 pr-4">{t.reports.month}</th>
-                    <th className="py-3 pr-4">{t.reports.closedDeals}</th>
-                    <th className="py-3 pr-4">{t.reports.dealVolume}</th>
-                    <th className="py-3 pr-4">{t.reports.commissionReceived}</th>
-                    <th className="py-3">{t.reports.commissionPending}</th>
+                  <tr className="border-b border-neutral-100 font-medium text-neutral-400">
+                    <th className="px-5 py-3">{t.reports.month}</th>
+                    <th className="px-5 py-3">{t.reports.closedDeals}</th>
+                    <th className="px-5 py-3">{t.reports.dealVolume}</th>
+                    <th className="px-5 py-3">{t.reports.commissionReceived}</th>
+                    <th className="px-5 py-3 text-right">{t.reports.commissionPending}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-neutral-100 tabular-nums">
                   {data.monthly.map((m) => (
-                    <tr key={m.month} className="hover:bg-slate-50/60">
-                      <td className="py-3.5 pr-4 font-bold text-slate-900">
+                    <tr key={m.month} className="hover:bg-neutral-50/60">
+                      <td className="px-5 py-3.5 font-medium text-neutral-900">
                         {m.month}
                       </td>
-                      <td className="py-3.5 pr-4 font-semibold text-slate-700">
+                      <td className="px-5 py-3.5 text-neutral-700">
                         {m.closedDeals}
                       </td>
-                      <td className="py-3.5 pr-4 font-semibold text-slate-700">
+                      <td className="px-5 py-3.5 text-neutral-700">
                         {formatCompactINR(m.dealVolume)}
                       </td>
-                      <td className="py-3.5 pr-4 font-bold text-emerald-700">
+                      <td className="px-5 py-3.5 font-medium text-emerald-700">
                         {formatINR(m.commissionReceived)}
                       </td>
-                      <td className="py-3.5 font-bold text-amber-700">
+                      <td className="px-5 py-3.5 text-right font-medium text-amber-700">
                         {formatINR(m.commissionPending)}
                       </td>
                     </tr>
