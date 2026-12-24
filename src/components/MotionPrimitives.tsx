@@ -26,9 +26,9 @@ export function MotionRoot({ children }: { children: ReactNode }) {
 export function PageWrapper({ children }: { children: ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+      initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-6"
     >
       {children}
@@ -130,14 +130,14 @@ export function ModalShell({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
+            transition={{ duration: 0.22 }}
             onClick={onClose}
-            className="fixed inset-0 bg-emerald-950/40 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-emerald-950/45 backdrop-blur-[5px]"
           />
           <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.95 }}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
+            exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={LUXURY_SPRING}
             className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl`}
           >

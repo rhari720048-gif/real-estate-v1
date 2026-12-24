@@ -58,6 +58,7 @@ export default function VisitsPage() {
   const [loading, setLoading] = useState(true);
 
   const [formOpen, setFormOpen] = useState(false);
+  const [fromMatch, setFromMatch] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [propertyId, setPropertyId] = useState("");
   const [visitDate, setVisitDate] = useState("");
@@ -93,7 +94,9 @@ export default function VisitsPage() {
       if (pid) setPropertyId(pid);
       if (sp.get("new") === "1") {
         setVisitDate(new Date().toISOString().split("T")[0]);
-        setFormOpen(true);
+        if (cid && pid) setFromMatch(true);
+        const timer = setTimeout(() => setFormOpen(true), 180);
+        return () => clearTimeout(timer);
       }
     }
   }, []);
@@ -244,7 +247,7 @@ export default function VisitsPage() {
           </SpringCard>
         ) : (
           <div className="space-y-3">
-            {filtered.map((v) => {
+            {filtered.map((v, idx) => {
               const dObj = new Date(v.visitDate + "T00:00:00");
               const dayNum = Number.isNaN(dObj.getTime()) ? "—" : dObj.getDate();
               const monthShort = Number.isNaN(dObj.getTime())
@@ -254,6 +257,7 @@ export default function VisitsPage() {
               return (
                 <SpringCard
                   key={v.id}
+                  delay={idx * 0.045}
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-5"
                 >
                   <div className="flex items-start gap-4">
@@ -340,10 +344,19 @@ export default function VisitsPage() {
 
         <ModalShell
           open={formOpen}
-          onClose={() => setFormOpen(false)}
+          onClose={() => {
+            setFormOpen(false);
+            setFromMatch(false);
+          }}
           title={t.visits.add}
         >
           <form onSubmit={handleSchedule} className="space-y-4">
+            {fromMatch && (
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-xs font-medium text-emerald-900">
+                <CalendarCheck2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                Pre-filled from Smart Property Match
+              </div>
+            )}
             <div>
               <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Customer *

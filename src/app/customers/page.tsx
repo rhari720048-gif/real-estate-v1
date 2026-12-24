@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Users,
@@ -60,6 +60,7 @@ const inputClass =
   "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
 
 export default function CustomersPage() {
+  const router = useRouter();
   const { t } = useBroker();
   const { toast } = useToast();
   const [items, setItems] = useState<Customer[]>([]);
@@ -78,6 +79,9 @@ export default function CustomersPage() {
   const [matches, setMatches] = useState<MatchItem[]>([]);
   const [matchLoading, setMatchLoading] = useState(false);
   const [matchPhase, setMatchPhase] = useState(0);
+  const [navigatingVisit, setNavigatingVisit] = useState<{
+    propertyTitle: string;
+  } | null>(null);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -107,7 +111,17 @@ export default function CustomersPage() {
 
   useEffect(() => {
     const timer = setTimeout(loadCustomers, 200);
-    return () => clearTimeout(timer);
+    const goToScheduleVisit = (propertyId: number, propertyTitle: string) => {
+    setNavigatingVisit({ propertyTitle });
+    setMatchOpen(false);
+    setTimeout(() => {
+      router.push(
+        `/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${propertyId}`
+      );
+    }, 360);
+  };
+
+  return () => clearTimeout(timer);
   }, [loadCustomers]);
 
   useEffect(() => {
@@ -226,6 +240,16 @@ export default function CustomersPage() {
       clearTimeout(t2);
       setMatchLoading(false);
     }
+  };
+
+  const goToScheduleVisit = (propertyId: number, propertyTitle: string) => {
+    setNavigatingVisit({ propertyTitle });
+    setMatchOpen(false);
+    setTimeout(() => {
+      router.push(
+        `/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${propertyId}`
+      );
+    }, 360);
   };
 
   return (
@@ -639,7 +663,17 @@ export default function CustomersPage() {
                   const strokeOffset =
                     circumference - (m.matchScore / 100) * circumference;
 
-                  return (
+                  const goToScheduleVisit = (propertyId: number, propertyTitle: string) => {
+    setNavigatingVisit({ propertyTitle });
+    setMatchOpen(false);
+    setTimeout(() => {
+      router.push(
+        `/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${propertyId}`
+      );
+    }, 360);
+  };
+
+  return (
                     <motion.div
                       key={m.property.id}
                       initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
@@ -720,13 +754,18 @@ export default function CustomersPage() {
                             </span>
                           ))}
                         </div>
-                        <Link
-                          href={`/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${m.property.id}`}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-900 hover:text-emerald-700 transition-colors"
+                        <motion.button
+                          type="button"
+                          whileHover={{ x: 2 }}
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() =>
+                            goToScheduleVisit(m.property.id, m.property.title)
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900/5 px-2.5 py-1 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-900 hover:text-white cursor-pointer transition-colors"
                         >
                           <CalendarCheck2 className="h-3.5 w-3.5" />
                           Schedule Visit →
-                        </Link>
+                        </motion.button>
                       </div>
                     </motion.div>
                   );
@@ -735,6 +774,45 @@ export default function CustomersPage() {
             )}
           </AnimatePresence>
         </DrawerShell>
+
+        {/* Cinematic Page Handoff Curtain to /visits */}
+        <AnimatePresence>
+          {navigatingVisit && (
+            <motion.div
+              key="visit-handoff"
+              initial={{ clipPath: "inset(100% 0% 0% 0%)", opacity: 0.95 }}
+              animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#0c1411] px-6 text-center text-white"
+            >
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.08, duration: 0.25 }}
+                className="text-[11px] font-semibold uppercase tracking-[0.22em] text-emerald-400"
+              >
+                Preparing Site Visit
+              </motion.p>
+              <motion.h3
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.14, duration: 0.28 }}
+                className="mt-2 text-xl sm:text-2xl font-light tracking-tight text-white max-w-md truncate"
+              >
+                {navigatingVisit.propertyTitle}
+              </motion.h3>
+              <div className="mt-5 h-[2px] w-48 overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  initial={{ scaleX: 0, originX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full w-full bg-emerald-400"
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </PageWrapper>
     </AppShell>
   );
