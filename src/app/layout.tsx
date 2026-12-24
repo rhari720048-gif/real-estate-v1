@@ -4,6 +4,7 @@ import "./globals.css";
 import { MotionRoot } from "@/components/MotionPrimitives";
 import { BrokerProvider } from "@/context/BrokerContext";
 import { ToastProvider } from "@/components/ToastProvider";
+import { OfflineWatcher } from "@/components/OfflineExperience";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,6 +40,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <MotionRoot>
           <ToastProvider>
+            <OfflineWatcher />
             <BrokerProvider>{children}</BrokerProvider>
           </ToastProvider>
         </MotionRoot>
