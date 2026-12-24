@@ -196,21 +196,16 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <Link
-                href="/properties?new=1"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-50 transition-colors shadow-sm"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                {t.dashboard.addProperty}
-              </Link>
-              <Link
-                href="/leads?new=1"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/80 bg-emerald-900/70 px-4 py-2.5 text-xs font-medium text-white hover:bg-emerald-800/80 transition-colors"
-              >
-                <MessageSquareMore className="h-3.5 w-3.5" />
-                {t.dashboard.addEnquiry}
-              </Link>
+            <div className="rounded-xl border border-emerald-800/70 bg-emerald-900/50 px-4 py-3 text-right shrink-0 tabular-nums">
+              <p className="text-[11px] font-medium text-emerald-200/80">
+                Collection Progress
+              </p>
+              <p className="mt-0.5 text-xl font-semibold text-white">
+                {formatCompactINR(data?.commission.received ?? 0)}
+                <span className="ml-1.5 text-xs font-normal text-emerald-300">
+                  ({commPct}%)
+                </span>
+              </p>
             </div>
           </div>
         </motion.div>
@@ -287,102 +282,7 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {/* Lead Pipeline & Commission Snapshot */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <SpringCard delay={0.08} className="p-5 lg:col-span-2">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-stone-900">
-                Lead Pipeline
-              </h2>
-              <Link
-                href="/leads"
-                className="text-xs font-medium text-emerald-800 hover:underline flex items-center gap-0.5"
-              >
-                Open board <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-100 flex">
-              {pipelineStages.map((s) =>
-                s.count > 0 ? (
-                  <motion.div
-                    key={s.key}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.4 }}
-                    style={{ width: `${(s.count / pipelineTotal) * 100}%`, originX: 0 }}
-                    className={`h-full ${s.color}`}
-                  />
-                ) : null
-              )}
-            </div>
-
-            <div className="mt-4 grid grid-cols-3 sm:grid-cols-5 gap-2">
-              {pipelineStages.map((s) => (
-                <Link
-                  key={s.key}
-                  href="/leads"
-                  className="rounded-lg border border-stone-100 bg-stone-50/70 px-3 py-2 hover:border-stone-200 transition-colors"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <span className={`h-2 w-2 rounded-full ${s.color}`} />
-                    <span className="text-[11px] font-medium text-stone-500 truncate">
-                      {s.label}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-base font-semibold text-stone-900 tabular-nums">
-                    {s.count}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </SpringCard>
-
-          <SpringCard delay={0.1} className="p-5 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-stone-900 flex items-center gap-1.5">
-                <BadgeIndianRupee className="h-4 w-4 text-emerald-800" />
-                Commission
-              </h2>
-              <Link
-                href="/deals"
-                className="text-xs font-medium text-emerald-800 hover:underline flex items-center gap-0.5"
-              >
-                Deals <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="my-3 grid grid-cols-2 gap-3 tabular-nums">
-              <div>
-                <p className="text-[11px] font-medium text-stone-400">Received</p>
-                <p className="text-lg font-semibold text-emerald-800">
-                  {formatCompactINR(data?.commission.received ?? 0)}
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] font-medium text-stone-400">Pending</p>
-                <p className="text-lg font-semibold text-amber-700">
-                  {formatCompactINR(data?.commission.pending ?? 0)}
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between text-[11px] text-stone-500 mb-1 tabular-nums">
-                <span>Collection Progress</span>
-                <span className="font-medium text-stone-800">{commPct}%</span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
-                <div
-                  style={{ width: `${commPct}%` }}
-                  className="h-full rounded-full bg-emerald-800 transition-all duration-500"
-                />
-              </div>
-            </div>
-          </SpringCard>
-        </div>
-
-        {/* 2. Follow-ups Due Today & 3. Upcoming Site Visits */}
+        {/* 2. Follow-ups Due Today & 3. Upcoming Site Visits (Priority Daily Work) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <SpringCard delay={0.12} className="overflow-hidden">
             <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
@@ -501,6 +401,101 @@ export default function DashboardPage() {
                 ))}
               </div>
             )}
+          </SpringCard>
+        </div>
+
+        {/* Lead Pipeline & Commission Snapshot */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <SpringCard delay={0.18} className="p-5 lg:col-span-2">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-stone-900">
+                Lead Pipeline
+              </h2>
+              <Link
+                href="/leads"
+                className="text-xs font-medium text-emerald-800 hover:underline flex items-center gap-0.5"
+              >
+                Open board <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-100 flex">
+              {pipelineStages.map((s) =>
+                s.count > 0 ? (
+                  <motion.div
+                    key={s.key}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.4 }}
+                    style={{ width: `${(s.count / pipelineTotal) * 100}%`, originX: 0 }}
+                    className={`h-full ${s.color}`}
+                  />
+                ) : null
+              )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 sm:grid-cols-5 gap-2">
+              {pipelineStages.map((s) => (
+                <Link
+                  key={s.key}
+                  href="/leads"
+                  className="rounded-lg border border-stone-100 bg-stone-50/70 px-3 py-2 hover:border-stone-200 transition-colors"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span className={`h-2 w-2 rounded-full ${s.color}`} />
+                    <span className="text-[11px] font-medium text-stone-500 truncate">
+                      {s.label}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-base font-semibold text-stone-900 tabular-nums">
+                    {s.count}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </SpringCard>
+
+          <SpringCard delay={0.2} className="p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-stone-900 flex items-center gap-1.5">
+                <BadgeIndianRupee className="h-4 w-4 text-emerald-800" />
+                Commission
+              </h2>
+              <Link
+                href="/deals"
+                className="text-xs font-medium text-emerald-800 hover:underline flex items-center gap-0.5"
+              >
+                Deals <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="my-3 grid grid-cols-2 gap-3 tabular-nums">
+              <div>
+                <p className="text-[11px] font-medium text-stone-400">Received</p>
+                <p className="text-lg font-semibold text-emerald-800">
+                  {formatCompactINR(data?.commission.received ?? 0)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium text-stone-400">Pending</p>
+                <p className="text-lg font-semibold text-amber-700">
+                  {formatCompactINR(data?.commission.pending ?? 0)}
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between text-[11px] text-stone-500 mb-1 tabular-nums">
+                <span>Collection Progress</span>
+                <span className="font-medium text-stone-800">{commPct}%</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
+                <div
+                  style={{ width: `${commPct}%` }}
+                  className="h-full rounded-full bg-emerald-800 transition-all duration-500"
+                />
+              </div>
+            </div>
           </SpringCard>
         </div>
 
