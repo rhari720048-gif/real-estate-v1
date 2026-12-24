@@ -15,6 +15,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { PublicPortal } from "@/components/PublicPortal";
 import { useBroker } from "@/context/BrokerContext";
 import { PageWrapper, SpringCard, TactileButton } from "@/components/MotionPrimitives";
 import { formatDate } from "@/lib/format";
@@ -60,22 +61,29 @@ interface DashboardData {
 }
 
 export default function DashboardPage() {
-  const { broker, t } = useBroker();
+  const { broker, loading: brokerLoading, t } = useBroker();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
   const loadDashboard = useCallback(async () => {
+    if (!broker) return;
     try {
       const res = await fetch("/api/dashboard", { cache: "no-store" });
       if (res.ok) setData(await res.json());
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [broker]);
 
   useEffect(() => {
-    loadDashboard();
-  }, [loadDashboard]);
+    if (broker) {
+      loadDashboard();
+    }
+  }, [broker, loadDashboard]);
+
+  if (!brokerLoading && !broker) {
+    return <PublicPortal />;
+  }
 
   const markFollowupDone = async (leadId: number) => {
     await fetch(`/api/leads/${leadId}`, {
