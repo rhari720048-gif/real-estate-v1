@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   LayoutDashboard,
@@ -17,14 +17,28 @@ import {
   Languages,
   Menu,
   X,
+  Search,
 } from "lucide-react";
 import { useBroker } from "@/context/BrokerContext";
 import { LUXURY_SPRING } from "./MotionPrimitives";
+import { CommandPalette } from "./CommandPalette";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { broker, loading, lang, t, setLanguageLocal, logout } = useBroker();
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (loading) {
     return (
@@ -54,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col lg:flex-row bg-[#f8f9fb]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 border-r border-neutral-200/80 bg-white px-3 py-5 z-30">
-        <div className="flex items-center gap-2.5 px-2.5 mb-6">
+        <div className="flex items-center gap-2.5 px-2.5 mb-4">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white font-bold text-xs tracking-tight">
             GZ
           </div>
@@ -67,6 +81,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             </p>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setCmdOpen(true)}
+          className="mb-4 flex w-full items-center justify-between rounded-lg border border-neutral-200 bg-neutral-50/70 px-2.5 py-1.5 text-xs text-neutral-500 hover:border-neutral-300 hover:bg-neutral-100/70 cursor-pointer transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            <Search className="h-3.5 w-3.5 text-neutral-400" />
+            Quick jump...
+          </span>
+          <kbd className="rounded border border-neutral-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-neutral-400">
+            Ctrl K
+          </kbd>
+        </button>
 
         <nav className="flex-1 space-y-0.5">
           {navItems.map((item) => {
@@ -254,6 +282,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span>{t.nav.more}</span>
         </button>
       </nav>
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
     </div>
   );
 }

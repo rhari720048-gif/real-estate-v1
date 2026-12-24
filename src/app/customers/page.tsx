@@ -14,11 +14,14 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { useBroker } from "@/context/BrokerContext";
 import {
+  DrawerShell,
   ModalShell,
   PageWrapper,
+  SkeletonBlock,
   SpringCard,
   TactileButton,
 } from "@/components/MotionPrimitives";
+import { useToast } from "@/components/ToastProvider";
 import { formatCompactINR } from "@/lib/format";
 
 interface Customer {
@@ -52,6 +55,7 @@ const inputClass =
 
 export default function CustomersPage() {
   const { t } = useBroker();
+  const { toast } = useToast();
   const [items, setItems] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -157,9 +161,11 @@ export default function CustomersPage() {
       if (!res.ok) {
         const d = await res.json();
         setError(d.error ?? "Failed to save customer");
+        toast(d.error ?? "Failed to save customer", "error");
         return;
       }
 
+      toast(editing ? "Customer updated" : "Customer saved");
       setFormOpen(false);
       await loadCustomers();
     } finally {
@@ -173,6 +179,7 @@ export default function CustomersPage() {
     setBusyId(id);
     try {
       await fetch(`/api/customers/${id}`, { method: "DELETE" });
+      toast("Customer deleted", "info");
       await loadCustomers();
     } finally {
       setBusyId(null);
@@ -245,10 +252,7 @@ export default function CustomersPage() {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="h-44 animate-pulse rounded-xl bg-neutral-200/70"
-              />
+              <SkeletonBlock key={i} className="h-44" />
             ))}
           </div>
         ) : items.length === 0 ? (
@@ -476,17 +480,19 @@ export default function CustomersPage() {
           </form>
         </ModalShell>
 
-        {/* Property Matching Modal */}
-        <ModalShell
+        {/* Property Matching Drawer */}
+        <DrawerShell
           open={matchOpen}
           onClose={() => setMatchOpen(false)}
-          title={`${t.customers.matchingTitle} — ${matchCustomer?.name ?? ""}`}
-          maxWidth="max-w-xl"
+          title={t.customers.matchingTitle}
+          subtitle={matchCustomer?.name}
         >
           {matchLoading ? (
-            <p className="py-8 text-center text-xs text-neutral-500">
-              {t.common.loading}
-            </p>
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <SkeletonBlock key={i} className="h-24" />
+              ))}
+            </div>
           ) : matches.length === 0 ? (
             <p className="rounded-xl bg-neutral-50 p-6 text-center text-xs text-neutral-500">
               {t.customers.noMatches}
@@ -528,7 +534,7 @@ export default function CustomersPage() {
               ))}
             </div>
           )}
-        </ModalShell>
+        </DrawerShell>
       </PageWrapper>
     </AppShell>
   );

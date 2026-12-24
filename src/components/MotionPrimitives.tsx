@@ -6,12 +6,18 @@ import { X } from "lucide-react";
 
 export const LUXURY_SPRING = {
   type: "spring" as const,
-  stiffness: 380,
-  damping: 32,
-  mass: 0.7,
+  stiffness: 400,
+  damping: 30,
+  mass: 0.75,
 };
 
-export const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
+export const DRAWER_SPRING = {
+  type: "spring" as const,
+  stiffness: 320,
+  damping: 34,
+};
+
+export const SMOOTH_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function MotionRoot({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
@@ -43,9 +49,9 @@ export function SpringCard({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, delay, ease: SMOOTH_EASE }}
+      transition={{ duration: 0.22, delay, ease: SMOOTH_EASE }}
       onClick={onClick}
       className={`rounded-xl border border-neutral-200/90 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors ${
         onClick
@@ -88,8 +94,8 @@ export function TactileButton({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      whileTap={disabled ? undefined : { scale: 0.985 }}
-      transition={{ duration: 0.1 }}
+      whileTap={disabled ? undefined : { scale: 0.975 }}
+      transition={{ duration: 0.08 }}
       className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[38px] ${styles[variant]} ${className}`}
     >
       {children}
@@ -118,16 +124,16 @@ export function ModalShell({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: 0.14 }}
             onClick={onClose}
             className="fixed inset-0 bg-neutral-950/40 backdrop-blur-[2px]"
           />
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={{ opacity: 0, y: 12, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl`}
+            exit={{ opacity: 0, y: 8, scale: 0.95 }}
+            transition={LUXURY_SPRING}
+            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl`}
           >
             <div className="mb-5 flex items-center justify-between border-b border-neutral-100 pb-3.5">
               <h3 className="text-base font-semibold text-neutral-900">
@@ -147,5 +153,80 @@ export function ModalShell({
         </div>
       )}
     </AnimatePresence>
+  );
+}
+
+export function DrawerShell({
+  open,
+  onClose,
+  title,
+  subtitle,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-neutral-950/35 backdrop-blur-[2px]"
+          />
+          <motion.div
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={DRAWER_SPRING}
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-neutral-200 bg-white shadow-2xl"
+          >
+            <div className="flex items-start justify-between border-b border-neutral-100 px-6 py-4">
+              <div className="min-w-0 pr-4">
+                <h3 className="text-base font-semibold text-neutral-900 truncate">
+                  {title}
+                </h3>
+                {subtitle && (
+                  <p className="text-xs text-neutral-500 truncate mt-0.5">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close drawer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer transition-colors shrink-0"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">{children}</div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function SkeletonBlock({ className = "h-24" }: { className?: string }) {
+  return (
+    <div
+      className={`relative overflow-hidden rounded-xl border border-neutral-200/70 bg-neutral-100/80 ${className}`}
+    >
+      <motion.div
+        initial={{ x: "-100%" }}
+        animate={{ x: "100%" }}
+        transition={{ repeat: Infinity, duration: 1.4, ease: "linear" }}
+        className="absolute inset-0 bg-gradient-to-r from-transparent via-white/60 to-transparent"
+      />
+    </div>
   );
 }

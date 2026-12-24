@@ -7,9 +7,11 @@ import { useBroker } from "@/context/BrokerContext";
 import {
   ModalShell,
   PageWrapper,
+  SkeletonBlock,
   SpringCard,
   TactileButton,
 } from "@/components/MotionPrimitives";
+import { useToast } from "@/components/ToastProvider";
 import { formatCompactINR, formatDate, formatINR } from "@/lib/format";
 
 interface Deal {
@@ -39,6 +41,7 @@ const inputClass =
 
 export default function DealsPage() {
   const { t } = useBroker();
+  const { toast } = useToast();
   const [deals, setDeals] = useState<Deal[]>([]);
   const [customers, setCustomers] = useState<OptionItem[]>([]);
   const [properties, setProperties] = useState<OptionItem[]>([]);
@@ -113,8 +116,10 @@ export default function DealsPage() {
       if (!res.ok) {
         const d = await res.json();
         setError(d.error ?? "Failed to record deal");
+        toast(d.error ?? "Failed to record deal", "error");
         return;
       }
+      toast("Deal recorded & property status updated");
       setFormOpen(false);
       setNotes("");
       await loadData();
@@ -133,6 +138,7 @@ export default function DealsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ receivedAmount: Number(payReceived) }),
       });
+      toast("Payment updated");
       setPayDeal(null);
       await loadData();
     } finally {
@@ -172,10 +178,7 @@ export default function DealsPage() {
         {loading ? (
           <div className="space-y-3">
             {[1, 2].map((i) => (
-              <div
-                key={i}
-                className="h-32 animate-pulse rounded-xl bg-neutral-200/70"
-              />
+              <SkeletonBlock key={i} className="h-32" />
             ))}
           </div>
         ) : deals.length === 0 ? (

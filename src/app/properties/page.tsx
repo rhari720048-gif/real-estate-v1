@@ -15,11 +15,14 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { useBroker } from "@/context/BrokerContext";
 import {
+  DrawerShell,
   ModalShell,
   PageWrapper,
+  SkeletonBlock,
   SpringCard,
   TactileButton,
 } from "@/components/MotionPrimitives";
+import { useToast } from "@/components/ToastProvider";
 import { formatCompactINR } from "@/lib/format";
 
 interface Property {
@@ -44,6 +47,7 @@ const inputClass =
 
 export default function PropertiesPage() {
   const { t } = useBroker();
+  const { toast } = useToast();
   const [items, setItems] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -154,9 +158,11 @@ export default function PropertiesPage() {
       if (!res.ok) {
         const d = await res.json();
         setError(d.error ?? "Failed to save property");
+        toast(d.error ?? "Failed to save property", "error");
         return;
       }
 
+      toast(editing ? "Property updated" : "Property added");
       setFormOpen(false);
       await loadProperties();
     } finally {
@@ -170,6 +176,7 @@ export default function PropertiesPage() {
     setBusyId(id);
     try {
       await fetch(`/api/properties/${id}`, { method: "DELETE" });
+      toast("Property deleted", "info");
       await loadProperties();
     } finally {
       setBusyId(null);
@@ -252,10 +259,7 @@ export default function PropertiesPage() {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-72 animate-pulse rounded-xl bg-neutral-200/70"
-              />
+              <SkeletonBlock key={i} className="h-72" />
             ))}
           </div>
         ) : items.length === 0 ? (
@@ -539,12 +543,12 @@ export default function PropertiesPage() {
           </form>
         </ModalShell>
 
-        {/* Property Details Modal */}
-        <ModalShell
+        {/* Property Details Drawer */}
+        <DrawerShell
           open={!!viewing}
           onClose={() => setViewing(null)}
           title={viewing?.title ?? "Property Details"}
-          maxWidth="max-w-xl"
+          subtitle={viewing?.location}
         >
           {viewing && (
             <div className="space-y-4">
@@ -597,7 +601,7 @@ export default function PropertiesPage() {
               )}
             </div>
           )}
-        </ModalShell>
+        </DrawerShell>
       </PageWrapper>
     </AppShell>
   );

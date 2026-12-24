@@ -13,9 +13,11 @@ import { useBroker } from "@/context/BrokerContext";
 import {
   ModalShell,
   PageWrapper,
+  SkeletonBlock,
   SpringCard,
   TactileButton,
 } from "@/components/MotionPrimitives";
+import { useToast } from "@/components/ToastProvider";
 import { formatDate } from "@/lib/format";
 
 interface Lead {
@@ -49,6 +51,7 @@ const inputClass =
 
 export default function LeadsPage() {
   const { t } = useBroker();
+  const { toast } = useToast();
   const [items, setItems] = useState<Lead[]>([]);
   const [customers, setCustomers] = useState<SimpleOption[]>([]);
   const [properties, setProperties] = useState<SimpleOption[]>([]);
@@ -110,9 +113,11 @@ export default function LeadsPage() {
       if (!res.ok) {
         const d = await res.json();
         setError(d.error ?? "Failed to create lead");
+        toast(d.error ?? "Failed to create lead", "error");
         return;
       }
 
+      toast("Enquiry saved");
       setFormOpen(false);
       setNotes("");
       setNextFollowupDate("");
@@ -134,6 +139,7 @@ export default function LeadsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
+      toast("Lead updated");
       await loadData();
     } finally {
       setBusyId(null);
@@ -202,10 +208,7 @@ export default function LeadsPage() {
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-24 animate-pulse rounded-xl bg-neutral-200/70"
-              />
+              <SkeletonBlock key={i} className="h-24" />
             ))}
           </div>
         ) : items.length === 0 ? (

@@ -17,6 +17,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { useBroker } from "@/context/BrokerContext";
 import { PageWrapper, SpringCard, TactileButton } from "@/components/MotionPrimitives";
+import { useToast } from "@/components/ToastProvider";
 import { formatDate } from "@/lib/format";
 
 interface DashboardData {
@@ -61,6 +62,7 @@ interface DashboardData {
 
 export default function DashboardPage() {
   const { broker, t } = useBroker();
+  const { toast } = useToast();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);

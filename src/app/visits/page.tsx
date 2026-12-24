@@ -14,9 +14,11 @@ import { useBroker } from "@/context/BrokerContext";
 import {
   ModalShell,
   PageWrapper,
+  SkeletonBlock,
   SpringCard,
   TactileButton,
 } from "@/components/MotionPrimitives";
+import { useToast } from "@/components/ToastProvider";
 import { formatDate } from "@/lib/format";
 
 interface Visit {
@@ -44,6 +46,7 @@ const inputClass =
 
 export default function VisitsPage() {
   const { t } = useBroker();
+  const { toast } = useToast();
   const [visits, setVisits] = useState<Visit[]>([]);
   const [customers, setCustomers] = useState<OptionItem[]>([]);
   const [properties, setProperties] = useState<OptionItem[]>([]);
@@ -97,8 +100,10 @@ export default function VisitsPage() {
       if (!res.ok) {
         const d = await res.json();
         setError(d.error ?? "Failed to schedule visit");
+        toast(d.error ?? "Failed to schedule visit", "error");
         return;
       }
+      toast("Site visit scheduled");
       setFormOpen(false);
       setNotes("");
       await loadData();
@@ -116,6 +121,7 @@ export default function VisitsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
+      toast(`Visit marked ${status}`);
       await loadData();
     } finally {
       setBusyId(null);
@@ -175,10 +181,7 @@ export default function VisitsPage() {
         {loading ? (
           <div className="space-y-3">
             {[1, 2].map((i) => (
-              <div
-                key={i}
-                className="h-24 animate-pulse rounded-xl bg-neutral-200/70"
-              />
+              <SkeletonBlock key={i} className="h-24" />
             ))}
           </div>
         ) : filtered.length === 0 ? (

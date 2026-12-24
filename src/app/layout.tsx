@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { MotionRoot } from "@/components/MotionPrimitives";
 import { BrokerProvider } from "@/context/BrokerContext";
+import { ToastProvider } from "@/components/ToastProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,7 +38,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <MotionRoot>
-          <BrokerProvider>{children}</BrokerProvider>
+          <ToastProvider>
+            <BrokerProvider>{children}</BrokerProvider>
+          </ToastProvider>
         </MotionRoot>
       </body>
     </html>
