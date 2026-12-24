@@ -1,485 +1,615 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import {
+  Search,
+  MapPin,
+  BedDouble,
+  Maximize2,
+  Phone,
   ArrowRight,
-  Building2,
-  Users,
-  MessageSquareMore,
-  CalendarCheck2,
-  BadgeIndianRupee,
-  Languages,
-  Command,
   CheckCircle2,
-  SlidersHorizontal,
-  ShieldCheck,
+  Send,
+  Eye,
+  Building2,
 } from "lucide-react";
-import { LUXURY_SPRING, SMOOTH_EASE } from "@/components/MotionPrimitives";
+import {
+  DrawerShell,
+  SkeletonBlock,
+  SMOOTH_EASE,
+  TactileButton,
+} from "@/components/MotionPrimitives";
+import { CustomSelect } from "@/components/CustomSelect";
+import { useToast } from "@/components/ToastProvider";
+import { formatCompactINR } from "@/lib/format";
 
-const WORKFLOW_STEPS = [
-  {
-    step: "01",
-    title: "Add Property",
-    desc: "Save residential or commercial listings with price, area, bedrooms, photos, and availability status in seconds.",
-    metric: "Under 20s per listing",
-  },
-  {
-    step: "02",
-    title: "Capture Enquiry",
-    desc: "Record buyer or tenant enquiries from Phone, WhatsApp, or Referral and link them straight to a customer.",
-    metric: "Zero duplicate entries",
-  },
-  {
-    step: "03",
-    title: "Smart Property Match",
-    desc: "Instantly score available properties against a customer's budget range, preferred location, and type.",
-    metric: "Budget + Area scoring",
-  },
-  {
-    step: "04",
-    title: "Follow-ups & Site Visits",
-    desc: "Set follow-up dates that surface on your Today's Focus dashboard and schedule site visits in one click.",
-    metric: "Never miss a call",
-  },
-  {
-    step: "05",
-    title: "Close Deal & Commission",
-    desc: "Record deal value, auto-calculate agreed commission, and track received vs pending payments effortlessly.",
-    metric: "Live collection tracker",
-  },
-];
+interface PublicBroker {
+  id: number;
+  name: string;
+  businessName: string;
+  phone: string;
+}
+
+interface PublicProperty {
+  id: number;
+  title: string;
+  propertyType: string;
+  transactionType: string;
+  price: string;
+  location: string;
+  area: string;
+  bedrooms: number | null;
+  description: string;
+  photos: string[];
+}
+
+const DEFAULT_PHOTO =
+  "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80";
+
+const inputClass =
+  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
 
 export function LandingPage() {
-  const [previewTab, setPreviewTab] = useState<"dashboard" | "board" | "match">("dashboard");
-  const [activeStep, setActiveStep] = useState(0);
-  const [demoLang, setDemoLang] = useState<"en" | "ta">("en");
+  const { toast } = useToast();
+  const [broker, setBroker] = useState<PublicBroker | null>(null);
+  const [properties, setProperties] = useState<PublicProperty[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Search & filters
+  const [search, setSearch] = useState("");
+  const [txFilter, setTxFilter] = useState<"all" | "sale" | "rent">("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+
+  // Details drawer
+  const [viewing, setViewing] = useState<PublicProperty | null>(null);
+
+  // Enquiry form
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [customerType, setCustomerType] = useState<"buyer" | "tenant" | "seller">("buyer");
+  const [propertyId, setPropertyId] = useState("");
+  const [budgetMax, setBudgetMax] = useState("");
+  const [preferredLocation, setPreferredLocation] = useState("");
+  const [notes, setNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("/api/public/enquiry", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) {
+          setBroker(d.broker);
+          setProperties(d.properties);
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filteredProperties = properties.filter((p) => {
+    if (txFilter !== "all" && p.transactionType !== txFilter) return false;
+    if (typeFilter !== "all" && p.propertyType !== typeFilter) return false;
+    if (search.trim()) {
+      const q = search.toLowerCase().trim();
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.location.toLowerCase().includes(q) ||
+        p.propertyType.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  const startEnquiry = (propId: number) => {
+    setViewing(null);
+    setPropertyId(String(propId));
+    setSubmitted(false);
+    document
+      .getElementById("enquiry-form")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    setError("");
+
+    try {
+      const res = await fetch("/api/public/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          phone,
+          customerType,
+          propertyId: propertyId ? Number(propertyId) : null,
+          budgetMax: budgetMax ? Number(budgetMax) : null,
+          preferredLocation,
+          notes,
+        }),
+      });
+
+      if (!res.ok) {
+        const d = await res.json();
+        setError(d.error ?? "Failed to submit enquiry");
+        toast(d.error ?? "Failed to submit enquiry", "error");
+        return;
+      }
+
+      setSubmitted(true);
+      toast("Enquiry submitted! Our broker will contact you shortly.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-[#faf9f6] text-stone-900 selection:bg-emerald-900 selection:text-white">
-      {/* Sticky Glass Navbar */}
-      <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#faf9f6]/85 backdrop-blur-md">
+    <div className="min-h-screen bg-[#faf9f6] text-stone-900">
+      {/* Sticky Navbar */}
+      <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#faf9f6]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900 text-white font-bold text-xs">
               GZ
             </div>
-            <span className="text-sm font-semibold tracking-tight text-stone-900">
-              GEN-Z Broker
-            </span>
+            <div>
+              <p className="text-sm font-semibold text-stone-900 leading-tight">
+                {broker?.businessName ?? "GEN-Z Realty"}
+              </p>
+              {broker?.phone && (
+                <p className="text-[11px] text-stone-500 flex items-center gap-1">
+                  <Phone className="h-3 w-3" /> {broker.phone}
+                </p>
+              )}
+            </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-stone-600">
-            <a href="#workflow" className="hover:text-stone-900 transition-colors">
-              Workflow
-            </a>
-            <a href="#features" className="hover:text-stone-900 transition-colors">
-              Features
-            </a>
-            <Link href="/login" className="hover:text-stone-900 transition-colors">
-              Demo Login
-            </Link>
-          </nav>
-
           <div className="flex items-center gap-2.5">
+            <a
+              href="#properties-section"
+              className="hidden sm:inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium text-stone-600 hover:text-stone-900 transition-colors"
+            >
+              Properties
+            </a>
+            <a
+              href="#enquiry-form"
+              className="hidden sm:inline-flex items-center rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors"
+            >
+              Send Enquiry
+            </a>
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-800 transition-colors"
             >
-              Broker Sign In
+              Broker Login
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
       </header>
 
-      <main>
-        {/* Hero Section + Interactive Live Preview */}
-        <section className="mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 lg:pt-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: SMOOTH_EASE }}
-              className="lg:col-span-6 space-y-6"
-            >
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-xs font-medium text-emerald-900">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                Built for Independent Real Estate Brokers
-              </div>
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-12">
+        {/* Customer Hero + Search Bar */}
+        <motion.section
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: SMOOTH_EASE }}
+          className="relative overflow-hidden rounded-2xl bg-emerald-950 p-6 sm:p-10 text-white shadow-[0_12px_36px_-10px_rgba(6,78,59,0.35)]"
+        >
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
+              backgroundSize: "32px 32px",
+            }}
+          />
 
-              <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.1] text-stone-900">
-                One broker.{" "}
-                <span className="text-emerald-900">One simple dashboard.</span>{" "}
-                All business in one place.
-              </h1>
-
-              <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-xl">
-                Manage property listings, buyer &amp; tenant enquiries, smart
-                property matching, site visits, and commission tracking — fast,
-                mobile-first, and free of enterprise bloat.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
-                  <Link
-                    href="/login"
-                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-900 px-5 py-3 text-sm font-medium text-white hover:bg-emerald-800 transition-colors shadow-[0_6px_20px_-6px_rgba(6,78,59,0.4)]"
-                  >
-                    Launch Demo Workspace
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </motion.div>
-                <a
-                  href="#workflow"
-                  className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-3 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors"
-                >
-                  See How It Works
-                </a>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-5 pt-2 text-xs text-stone-500">
-                <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-emerald-700" />
-                  Isolated Broker Accounts
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Languages className="h-4 w-4 text-emerald-700" />
-                  English &amp; தமிழ் Ready
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Interactive Product Preview Widget */}
-            <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.45, delay: 0.1, ease: SMOOTH_EASE }}
-              className="lg:col-span-6"
-            >
-              <div className="rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-5 shadow-[0_20px_50px_-12px_rgba(28,25,23,0.12)]">
-                {/* Preview Window Header & Interactive Tabs */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3.5 mb-4">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-stone-200" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-stone-200" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-stone-200" />
-                  </div>
-
-                  <div className="flex rounded-lg bg-stone-100 p-0.5">
-                    {(
-                      [
-                        { id: "dashboard", label: "Dashboard" },
-                        { id: "board", label: "Lead Board" },
-                        { id: "match", label: "Property Match" },
-                      ] as const
-                    ).map((tb) => {
-                      const active = previewTab === tb.id;
-                      return (
-                        <button
-                          key={tb.id}
-                          type="button"
-                          onClick={() => setPreviewTab(tb.id)}
-                          className={`relative rounded-md px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
-                            active ? "text-emerald-950" : "text-stone-500 hover:text-stone-800"
-                          }`}
-                        >
-                          {active && (
-                            <motion.div
-                              layoutId="heroPreviewTab"
-                              transition={LUXURY_SPRING}
-                              className="absolute inset-0 rounded-md bg-white shadow-xs"
-                            />
-                          )}
-                          <span className="relative z-10">{tb.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Animated Preview Content */}
-                <AnimatePresence mode="wait">
-                  {previewTab === "dashboard" && (
-                    <motion.div
-                      key="prev-dash"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18 }}
-                      className="space-y-3"
-                    >
-                      <div className="rounded-xl bg-emerald-950 p-4 text-white">
-                        <p className="text-[11px] text-emerald-300">
-                          Today&apos;s Briefing
-                        </p>
-                        <p className="mt-1 text-base font-semibold">
-                          2 follow-ups due · ₹60,000 collected
-                        </p>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2.5 tabular-nums">
-                        <div className="rounded-xl border border-stone-200 p-3">
-                          <p className="text-[10px] text-stone-500">Active</p>
-                          <p className="text-lg font-semibold text-stone-900">12</p>
-                        </div>
-                        <div className="rounded-xl border border-stone-200 p-3">
-                          <p className="text-[10px] text-stone-500">Enquiries</p>
-                          <p className="text-lg font-semibold text-stone-900">8</p>
-                        </div>
-                        <div className="rounded-xl border border-stone-200 p-3">
-                          <p className="text-[10px] text-stone-500">Visits</p>
-                          <p className="text-lg font-semibold text-emerald-800">3</p>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {previewTab === "board" && (
-                    <motion.div
-                      key="prev-board"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18 }}
-                      className="grid grid-cols-3 gap-2.5"
-                    >
-                      {[
-                        { col: "Interested", name: "Arjun K.", prop: "3BHK Anna Nagar" },
-                        { col: "Visit", name: "Priya D.", prop: "2BHK OMR Flat" },
-                        { col: "Closed", name: "Senthil N.", prop: "Tambaram Plot" },
-                      ].map((item) => (
-                        <div
-                          key={item.col}
-                          className="rounded-xl border border-stone-200 bg-stone-50/70 p-2.5 space-y-2"
-                        >
-                          <p className="text-[10px] font-semibold text-stone-500 uppercase">
-                            {item.col}
-                          </p>
-                          <div className="rounded-lg border border-stone-200 bg-white p-2.5 shadow-xs">
-                            <p className="text-xs font-semibold text-stone-900">
-                              {item.name}
-                            </p>
-                            <p className="text-[10px] text-stone-500 truncate">
-                              {item.prop}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </motion.div>
-                  )}
-
-                  {previewTab === "match" && (
-                    <motion.div
-                      key="prev-match"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18 }}
-                      className="space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between rounded-xl border border-stone-200 p-3.5">
-                        <div>
-                          <p className="text-xs font-semibold text-stone-900">
-                            Skyline Emerald 3BHK
-                          </p>
-                          <p className="text-[11px] text-stone-500">
-                            Anna Nagar · ₹95.0 L
-                          </p>
-                        </div>
-                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                          98% Match
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between rounded-xl border border-stone-200 p-3.5">
-                        <div>
-                          <p className="text-xs font-semibold text-stone-900">
-                            Palm Grove Villa
-                          </p>
-                          <p className="text-[11px] text-stone-500">
-                            ECR · ₹1.85 Cr
-                          </p>
-                        </div>
-                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                          86% Match
-                        </span>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </motion.div>
+          <div className="relative z-10 max-w-2xl space-y-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-700/60 bg-emerald-900/60 px-3 py-1 text-[11px] font-medium text-emerald-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Verified Listings · Direct Broker Assistance
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
+              Find your next home, plot, or commercial space.
+            </h1>
+            <p className="text-xs sm:text-sm text-emerald-200/85 leading-relaxed">
+              Search available properties by location or budget, inspect full
+              details, and send a direct enquiry to schedule a site visit.
+            </p>
           </div>
-        </section>
 
-        {/* Interactive 5-Step Broker Workflow */}
-        <section id="workflow" className="border-y border-stone-200/80 bg-white py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-xl mb-10">
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-                Complete Broker Workflow
-              </p>
-              <h2 className="mt-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900">
-                From adding a listing to collecting commission.
-              </h2>
+          {/* Interactive Search & Filter Bar */}
+          <div className="relative z-10 mt-7 grid grid-cols-1 md:grid-cols-12 gap-2.5 rounded-xl bg-white p-2.5 text-stone-900 shadow-lg">
+            <div className="relative md:col-span-6">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search location or property (e.g. Anna Nagar, Villa)..."
+                className="w-full rounded-lg border border-stone-200 bg-stone-50/60 pl-9 pr-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:bg-white"
+              />
             </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5 space-y-2">
-                {WORKFLOW_STEPS.map((s, idx) => {
-                  const active = activeStep === idx;
-                  return (
-                    <button
-                      key={s.step}
-                      type="button"
-                      onClick={() => setActiveStep(idx)}
-                      className={`w-full text-left rounded-xl border p-4 transition-all cursor-pointer ${
-                        active
-                          ? "border-emerald-800/30 bg-emerald-50/70"
-                          : "border-stone-200/80 bg-white hover:bg-stone-50"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-emerald-800 tabular-nums">
-                          Step {s.step}
-                        </span>
-                        <span className="text-[11px] text-stone-400">
-                          {s.metric}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-sm font-semibold text-stone-900">
-                        {s.title}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="lg:col-span-7">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeStep}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                    className="rounded-2xl border border-stone-200 bg-[#faf9f6] p-8 space-y-4"
-                  >
-                    <span className="inline-block rounded-md bg-emerald-900 px-2.5 py-1 text-xs font-semibold text-white tabular-nums">
-                      Step {WORKFLOW_STEPS[activeStep].step}
-                    </span>
-                    <h3 className="text-2xl font-semibold text-stone-900">
-                      {WORKFLOW_STEPS[activeStep].title}
-                    </h3>
-                    <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-                      {WORKFLOW_STEPS[activeStep].desc}
-                    </p>
-                    <div className="pt-2 flex items-center gap-2 text-xs font-medium text-emerald-800">
-                      <CheckCircle2 className="h-4 w-4" />
-                      {WORKFLOW_STEPS[activeStep].metric}
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+            <div className="md:col-span-3">
+              <CustomSelect
+                value={txFilter}
+                onChange={(v) => setTxFilter(v as "all" | "sale" | "rent")}
+                options={[
+                  { value: "all", label: "Buy & Rent" },
+                  { value: "sale", label: "For Sale" },
+                  { value: "rent", label: "For Rent" },
+                ]}
+              />
+            </div>
+            <div className="md:col-span-3">
+              <CustomSelect
+                value={typeFilter}
+                onChange={setTypeFilter}
+                options={[
+                  { value: "all", label: "All Types" },
+                  { value: "apartment", label: "Apartment" },
+                  { value: "villa", label: "Villa" },
+                  { value: "house", label: "Independent House" },
+                  { value: "plot", label: "Plot / Land" },
+                  { value: "commercial", label: "Commercial" },
+                ]}
+              />
             </div>
           </div>
-        </section>
+        </motion.section>
 
-        {/* Interactive Feature Grid */}
-        <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {/* Bilingual Interactive Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              className="rounded-2xl border border-stone-200/90 bg-white p-6 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
-                  <Languages className="h-4 w-4" />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDemoLang((l) => (l === "en" ? "ta" : "en"))}
-                  className="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 cursor-pointer"
-                >
-                  {demoLang === "en" ? "Switch to தமிழ்" : "Switch to English"}
-                </button>
-              </div>
-              <h3 className="text-base font-semibold text-stone-900">
-                {demoLang === "en"
-                  ? "English & Tamil Support"
-                  : "தமிழ் & ஆங்கிலம்"}
-              </h3>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                {demoLang === "en"
-                  ? "Switch the entire workspace between English and Tamil with one click from the sidebar or settings."
-                  : "உங்கள் மொத்த டாஷ்போர்டையும் ஒரே கிளிக்கில் தமிழ் அல்லது ஆங்கிலத்தில் பயன்படுத்தலாம்."}
-              </p>
-            </motion.div>
-
-            {/* Command Palette Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ delay: 0.05 }}
-              className="rounded-2xl border border-stone-200/90 bg-white p-6 space-y-4"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
-                <Command className="h-4 w-4" />
-              </div>
-              <h3 className="text-base font-semibold text-stone-900">
-                Instant Ctrl+K Search
-              </h3>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                Jump to any screen or search live properties and customer phone numbers in milliseconds.
-              </p>
-            </motion.div>
-
-            {/* Smart Matching Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ delay: 0.1 }}
-              className="rounded-2xl border border-stone-200/90 bg-white p-6 space-y-4"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
-                <SlidersHorizontal className="h-4 w-4" />
-              </div>
-              <h3 className="text-base font-semibold text-stone-900">
-                Drag-and-Drop &amp; Matching
-              </h3>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                Drag leads across pipeline stages and match customers with available listings automatically.
-              </p>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Bottom CTA */}
-        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-          <div className="rounded-2xl bg-emerald-950 p-8 sm:p-10 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        {/* Available Properties Grid */}
+        <section id="properties-section" className="scroll-mt-20 space-y-5">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl sm:text-2xl font-semibold">
-                Ready to see the live workspace?
+              <h2 className="text-lg font-semibold text-stone-900">
+                Available Properties
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-emerald-200/85">
-                Sign in with the 1-click Demo Broker account and test every module.
+              <p className="text-xs text-stone-500">
+                Showing {filteredProperties.length} matching listing(s)
               </p>
             </div>
-            <Link
-              href="/login"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-emerald-950 hover:bg-emerald-50 transition-colors shrink-0"
-            >
-              Open Demo Workspace
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            {(search || txFilter !== "all" || typeFilter !== "all") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setTxFilter("all");
+                  setTypeFilter("all");
+                }}
+                className="text-xs font-medium text-emerald-900 hover:underline cursor-pointer"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[1, 2, 3].map((i) => (
+                <SkeletonBlock key={i} className="h-72" />
+              ))}
+            </div>
+          ) : filteredProperties.length === 0 ? (
+            <div className="rounded-xl border border-stone-200 bg-white p-10 text-center">
+              <Building2 className="mx-auto h-8 w-8 text-stone-300" />
+              <p className="mt-3 text-xs font-medium text-stone-500">
+                No properties match your search. Submit your requirement below!
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredProperties.map((p, idx) => (
+                <motion.div
+                  key={p.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, delay: idx * 0.04 }}
+                  whileHover={{ y: -2 }}
+                  className="group overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] flex flex-col"
+                >
+                  <div className="relative h-44 bg-stone-100 overflow-hidden">
+                    <img
+                      src={p.photos?.[0] || DEFAULT_PHOTO}
+                      alt={p.title}
+                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute top-3 left-3 rounded-md bg-emerald-950/85 px-2 py-0.5 text-[11px] font-medium uppercase text-white">
+                      For {p.transactionType}
+                    </span>
+                    <div className="absolute bottom-3 left-3 rounded-lg bg-white/95 backdrop-blur-sm px-2.5 py-1 shadow-sm">
+                      <p className="text-sm font-semibold text-stone-900 tabular-nums">
+                        {formatCompactINR(p.price)}
+                        {p.transactionType === "rent" ? (
+                          <span className="text-[11px] font-normal text-stone-500">
+                            {" "}
+                            /mo
+                          </span>
+                        ) : null}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-4 flex-1 flex flex-col">
+                    <h3 className="text-sm font-semibold text-stone-900 line-clamp-1">
+                      {p.title}
+                    </h3>
+                    <p className="mt-1 flex items-center gap-1 text-xs text-stone-500">
+                      <MapPin className="h-3.5 w-3.5 text-stone-400 shrink-0" />
+                      <span className="truncate">{p.location}</span>
+                    </p>
+
+                    <div className="mt-3 flex items-center gap-4 text-xs text-stone-600 tabular-nums">
+                      {p.area && (
+                        <span className="flex items-center gap-1">
+                          <Maximize2 className="h-3.5 w-3.5 text-stone-400" />
+                          {p.area}
+                        </span>
+                      )}
+                      {p.bedrooms != null && (
+                        <span className="flex items-center gap-1">
+                          <BedDouble className="h-3.5 w-3.5 text-stone-400" />
+                          {p.bedrooms} Beds
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-auto pt-4 flex items-center gap-2 border-t border-stone-100">
+                      <TactileButton
+                        variant="secondary"
+                        onClick={() => setViewing(p)}
+                        className="flex-1 !min-h-[34px] !text-xs"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        Details
+                      </TactileButton>
+                      <TactileButton
+                        onClick={() => startEnquiry(p.id)}
+                        className="flex-1 !min-h-[34px] !text-xs"
+                      >
+                        Enquire
+                      </TactileButton>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Customer Enquiry Form */}
+        <section id="enquiry-form" className="scroll-mt-20">
+          <div className="mx-auto max-w-2xl rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(28,25,23,0.05)]">
+            <div className="mb-6 border-b border-stone-100 pb-4">
+              <h2 className="text-lg font-semibold text-stone-900">
+                Submit a Property Enquiry
+              </h2>
+              <p className="text-xs text-stone-500 mt-1">
+                Tell us what you are looking for. {broker?.name ?? "Our broker"} will call you back with matching properties.
+              </p>
+            </div>
+
+            {submitted ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="py-8 text-center space-y-3"
+              >
+                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700" />
+                <h3 className="text-base font-semibold text-stone-900">
+                  Enquiry Submitted!
+                </h3>
+                <p className="text-xs text-stone-600">
+                  Thank you, {name}. We will contact you shortly on {phone}.
+                </p>
+                <TactileButton
+                  variant="secondary"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setName("");
+                    setPhone("");
+                    setNotes("");
+                  }}
+                >
+                  Send Another Enquiry
+                </TactileButton>
+              </motion.div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-stone-700">
+                      Your Name *
+                    </label>
+                    <input
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Arjun Krishnan"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-stone-700">
+                      Phone Number *
+                    </label>
+                    <input
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98401 23456"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-stone-700">
+                      I am looking to
+                    </label>
+                    <CustomSelect
+                      value={customerType}
+                      onChange={(v) =>
+                        setCustomerType(v as "buyer" | "tenant" | "seller")
+                      }
+                      options={[
+                        { value: "buyer", label: "Buy a Property" },
+                        { value: "tenant", label: "Rent a Property" },
+                        { value: "seller", label: "Sell My Property" },
+                      ]}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-stone-700">
+                      Max Budget (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={budgetMax}
+                      onChange={(e) => setBudgetMax(e.target.value)}
+                      placeholder="10000000"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-stone-700">
+                      Interested Property (optional)
+                    </label>
+                    <CustomSelect
+                      value={propertyId}
+                      onChange={setPropertyId}
+                      placeholder="Any matching property"
+                      options={[
+                        { value: "", label: "Any matching property" },
+                        ...properties.map((p) => ({
+                          value: String(p.id),
+                          label: p.title,
+                        })),
+                      ]}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-stone-700">
+                      Preferred Location
+                    </label>
+                    <input
+                      value={preferredLocation}
+                      onChange={(e) => setPreferredLocation(e.target.value)}
+                      placeholder="Anna Nagar, OMR, ECR..."
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-stone-700">
+                    Requirement Notes
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="3BHK, covered parking, ready to move..."
+                    className={inputClass}
+                  />
+                </div>
+
+                {error && (
+                  <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                    {error}
+                  </p>
+                )}
+
+                <TactileButton
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  {submitting ? "Submitting..." : "Submit Enquiry"}
+                </TactileButton>
+              </form>
+            )}
           </div>
         </section>
       </main>
+
+      {/* Property Details Slide-Over Drawer */}
+      <DrawerShell
+        open={!!viewing}
+        onClose={() => setViewing(null)}
+        title={viewing?.title ?? "Property Details"}
+        subtitle={viewing?.location}
+      >
+        {viewing && (
+          <div className="space-y-4">
+            <img
+              src={viewing.photos?.[0] || DEFAULT_PHOTO}
+              alt={viewing.title}
+              className="h-56 w-full rounded-xl object-cover"
+            />
+            <div className="flex items-center justify-between">
+              <p className="text-2xl font-semibold text-stone-900 tabular-nums">
+                {formatCompactINR(viewing.price)}
+                {viewing.transactionType === "rent" ? (
+                  <span className="text-xs font-normal text-stone-500">
+                    {" "}
+                    /mo
+                  </span>
+                ) : null}
+              </p>
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium uppercase text-emerald-800">
+                For {viewing.transactionType}
+              </span>
+            </div>
+            <p className="text-xs font-medium text-stone-600 flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-stone-400" />
+              {viewing.location}
+            </p>
+            <div className="grid grid-cols-3 gap-2 rounded-xl border border-stone-100 bg-stone-50 p-3 text-xs">
+              <div>
+                <span className="text-stone-400 block">Type</span>
+                <span className="font-medium capitalize text-stone-900">
+                  {viewing.propertyType}
+                </span>
+              </div>
+              <div>
+                <span className="text-stone-400 block">Area</span>
+                <span className="font-medium text-stone-900">
+                  {viewing.area || "—"}
+                </span>
+              </div>
+              <div>
+                <span className="text-stone-400 block">Bedrooms</span>
+                <span className="font-medium text-stone-900 tabular-nums">
+                  {viewing.bedrooms ?? "—"}
+                </span>
+              </div>
+            </div>
+            {viewing.description && (
+              <p className="text-xs text-stone-600 leading-relaxed">
+                {viewing.description}
+              </p>
+            )}
+            <TactileButton
+              onClick={() => startEnquiry(viewing.id)}
+              className="w-full"
+            >
+              Enquire About This Property
+            </TactileButton>
+          </div>
+        )}
+      </DrawerShell>
     </div>
   );
 }
