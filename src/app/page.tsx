@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
 import {
   Building2,
   MessageSquareMore,
@@ -11,10 +10,9 @@ import {
   Plus,
   UserPlus,
   PhoneCall,
-  CheckCircle2,
+  Check,
   Clock,
-  ArrowRight,
-  Sparkles,
+  ArrowUpRight,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useBroker } from "@/context/BrokerContext";
@@ -69,9 +67,7 @@ export default function DashboardPage() {
   const loadDashboard = useCallback(async () => {
     try {
       const res = await fetch("/api/dashboard", { cache: "no-store" });
-      if (res.ok) {
-        setData(await res.json());
-      }
+      if (res.ok) setData(await res.json());
     } finally {
       setLoading(false);
     }
@@ -100,28 +96,24 @@ export default function DashboardPage() {
       label: t.dashboard.activeProperties,
       value: data?.stats.activeProperties ?? 0,
       icon: Building2,
-      color: "from-teal-600 to-emerald-500",
       href: "/properties",
     },
     {
       label: t.dashboard.newEnquiries,
       value: data?.stats.newEnquiries ?? 0,
       icon: MessageSquareMore,
-      color: "from-sky-600 to-cyan-500",
       href: "/leads",
     },
     {
       label: t.dashboard.followupsToday,
       value: data?.stats.followupsToday ?? 0,
       icon: BellRing,
-      color: "from-amber-500 to-orange-500",
       href: "/leads",
     },
     {
       label: t.dashboard.upcomingVisits,
       value: data?.stats.upcomingVisits ?? 0,
       icon: CalendarCheck2,
-      color: "from-indigo-600 to-violet-500",
       href: "/visits",
     },
   ];
@@ -129,58 +121,44 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <PageWrapper>
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        {/* Clean Executive Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200/80 pb-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
-              {t.tagline}
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-              {t.dashboard.welcome}, {broker?.name?.split(" ")[0]} 👋
+            <p className="text-xs font-medium text-neutral-500">{t.tagline}</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
+              {t.dashboard.welcome}, {broker?.name?.split(" ")[0]}
             </h1>
           </div>
 
           {data && data.notifications.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-2.5 text-xs font-semibold text-amber-900 shadow-sm"
-            >
-              <Sparkles className="h-4 w-4 text-amber-600 shrink-0" />
-              <span>{data.notifications[0].message}</span>
+            <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-900">
+              <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" />
+              <span className="font-medium">{data.notifications[0].message}</span>
               <button
                 type="button"
                 onClick={dismissNotifications}
-                className="ml-2 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-amber-800 shadow-xs hover:bg-amber-100 cursor-pointer"
+                className="ml-1 font-semibold text-amber-800 hover:underline cursor-pointer"
               >
-                Clear
+                Dismiss
               </button>
-            </motion.div>
+            </div>
           )}
         </div>
 
-        {/* 1. Top Summary Cards */}
+        {/* 1. Top Summary KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {kpis.map((kpi, idx) => {
             const Icon = kpi.icon;
             return (
               <Link key={kpi.label} href={kpi.href}>
-                <SpringCard delay={idx * 0.05} className="p-5 h-full">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-xs font-semibold text-slate-500">
-                        {kpi.label}
-                      </p>
-                      <p className="mt-2 text-3xl font-black text-slate-900">
-                        {loading ? "—" : kpi.value}
-                      </p>
-                    </div>
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${kpi.color} text-white shadow-md`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
+                <SpringCard delay={idx * 0.04} className="p-5 h-full hover:border-neutral-300">
+                  <div className="flex items-center justify-between text-neutral-500">
+                    <span className="text-xs font-medium">{kpi.label}</span>
+                    <Icon className="h-4 w-4 text-neutral-400" />
                   </div>
+                  <p className="mt-3 text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums">
+                    {loading ? "—" : kpi.value}
+                  </p>
                 </SpringCard>
               </Link>
             );
@@ -188,75 +166,69 @@ export default function DashboardPage() {
         </div>
 
         {/* 5. Quick Actions */}
-        <SpringCard delay={0.15} className="p-5">
-          <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-            {t.dashboard.quickActions}
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Link href="/properties?new=1">
-              <TactileButton className="w-full justify-start">
-                <Plus className="h-4 w-4" />
-                {t.dashboard.addProperty}
-              </TactileButton>
-            </Link>
-            <Link href="/customers?new=1">
-              <TactileButton variant="secondary" className="w-full justify-start">
-                <UserPlus className="h-4 w-4 text-teal-700" />
-                {t.dashboard.addCustomer}
-              </TactileButton>
-            </Link>
-            <Link href="/leads?new=1">
-              <TactileButton variant="secondary" className="w-full justify-start">
-                <MessageSquareMore className="h-4 w-4 text-sky-600" />
-                {t.dashboard.addEnquiry}
-              </TactileButton>
-            </Link>
-            <Link href="/visits?new=1">
-              <TactileButton variant="secondary" className="w-full justify-start">
-                <CalendarCheck2 className="h-4 w-4 text-indigo-600" />
-                {t.dashboard.scheduleVisit}
-              </TactileButton>
-            </Link>
-          </div>
-        </SpringCard>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link href="/properties?new=1">
+            <TactileButton>
+              <Plus className="h-3.5 w-3.5" />
+              {t.dashboard.addProperty}
+            </TactileButton>
+          </Link>
+          <Link href="/customers?new=1">
+            <TactileButton variant="secondary">
+              <UserPlus className="h-3.5 w-3.5 text-neutral-500" />
+              {t.dashboard.addCustomer}
+            </TactileButton>
+          </Link>
+          <Link href="/leads?new=1">
+            <TactileButton variant="secondary">
+              <MessageSquareMore className="h-3.5 w-3.5 text-neutral-500" />
+              {t.dashboard.addEnquiry}
+            </TactileButton>
+          </Link>
+          <Link href="/visits?new=1">
+            <TactileButton variant="secondary">
+              <CalendarCheck2 className="h-3.5 w-3.5 text-neutral-500" />
+              {t.dashboard.scheduleVisit}
+            </TactileButton>
+          </Link>
+        </div>
 
         {/* 2. Follow-ups Due Today & 3. Upcoming Site Visits */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <SpringCard delay={0.2} className="p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <BellRing className="h-5 w-5 text-amber-500" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <SpringCard delay={0.12} className="overflow-hidden">
+            <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
+              <h2 className="text-sm font-semibold text-neutral-900">
                 {t.dashboard.followupsSection}
               </h2>
               <Link
                 href="/leads"
-                className="text-xs font-bold text-teal-700 hover:underline flex items-center gap-1"
+                className="text-xs font-medium text-neutral-500 hover:text-neutral-900 flex items-center gap-0.5"
               >
-                All <ArrowRight className="h-3.5 w-3.5" />
+                View all <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
             {!data || data.followupsDue.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+              <p className="p-6 text-xs text-neutral-500">
                 {t.dashboard.noFollowups}
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="divide-y divide-neutral-100">
                 {data.followupsDue.map((f) => (
                   <div
                     key={f.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-neutral-50/60 transition-colors"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-sm font-bold text-slate-900 truncate">
+                        <p className="text-sm font-medium text-neutral-900 truncate">
                           {f.customerName}
                         </p>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                             f.isOverdue
-                              ? "bg-rose-100 text-rose-700"
-                              : "bg-amber-100 text-amber-800"
+                              ? "bg-red-50 text-red-700 border border-red-200/70"
+                              : "bg-amber-50 text-amber-800 border border-amber-200/70"
                           }`}
                         >
                           {f.isOverdue
@@ -264,25 +236,25 @@ export default function DashboardPage() {
                             : t.dashboard.dueToday}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 truncate mt-0.5">
-                        {f.propertyTitle ?? "General Requirement"} •{" "}
+                      <p className="text-xs text-neutral-500 truncate mt-0.5">
+                        {f.propertyTitle ?? "General Requirement"} ·{" "}
                         {f.customerPhone}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <a
                         href={`tel:${f.customerPhone}`}
-                        className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
                       >
-                        <PhoneCall className="h-3.5 w-3.5 text-teal-600" />
+                        <PhoneCall className="h-3 w-3 text-neutral-500" />
                         Call
                       </a>
                       <button
                         type="button"
                         onClick={() => markFollowupDone(f.id)}
-                        className="inline-flex h-9 items-center gap-1 rounded-xl bg-teal-600 px-3 text-xs font-bold text-white hover:bg-teal-700 cursor-pointer"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-neutral-900 px-2.5 text-xs font-medium text-white hover:bg-neutral-800 cursor-pointer"
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <Check className="h-3 w-3" />
                         {t.dashboard.markDone}
                       </button>
                     </div>
@@ -293,44 +265,43 @@ export default function DashboardPage() {
           </SpringCard>
 
           {/* 3. Upcoming Site Visits */}
-          <SpringCard delay={0.25} className="p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <CalendarCheck2 className="h-5 w-5 text-indigo-600" />
+          <SpringCard delay={0.16} className="overflow-hidden">
+            <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
+              <h2 className="text-sm font-semibold text-neutral-900">
                 {t.dashboard.visitsSection}
               </h2>
               <Link
                 href="/visits"
-                className="text-xs font-bold text-teal-700 hover:underline flex items-center gap-1"
+                className="text-xs font-medium text-neutral-500 hover:text-neutral-900 flex items-center gap-0.5"
               >
-                All <ArrowRight className="h-3.5 w-3.5" />
+                View all <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
             {!data || data.upcomingVisits.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+              <p className="p-6 text-xs text-neutral-500">
                 {t.dashboard.noVisits}
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="divide-y divide-neutral-100">
                 {data.upcomingVisits.map((v) => (
                   <div
                     key={v.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5"
+                    className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-neutral-50/60 transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">
+                      <p className="text-sm font-medium text-neutral-900 truncate">
                         {v.customerName}
                       </p>
-                      <p className="text-xs text-slate-500 truncate mt-0.5">
+                      <p className="text-xs text-neutral-500 truncate mt-0.5">
                         {v.propertyTitle}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-xs font-bold text-indigo-700">
+                      <p className="text-xs font-medium text-neutral-900 tabular-nums">
                         {formatDate(v.visitDate)}
                       </p>
-                      <p className="text-[11px] text-slate-500 flex items-center justify-end gap-1 mt-0.5">
+                      <p className="text-[11px] text-neutral-500 flex items-center justify-end gap-1 mt-0.5 tabular-nums">
                         <Clock className="h-3 w-3" /> {v.visitTime}
                       </p>
                     </div>
@@ -342,47 +313,63 @@ export default function DashboardPage() {
         </div>
 
         {/* 4. Recent Enquiries */}
-        <SpringCard delay={0.3} className="p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">
+        <SpringCard delay={0.2} className="overflow-hidden">
+          <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
+            <h2 className="text-sm font-semibold text-neutral-900">
               {t.dashboard.enquiriesSection}
             </h2>
             <Link
               href="/leads"
-              className="text-xs font-bold text-teal-700 hover:underline flex items-center gap-1"
+              className="text-xs font-medium text-neutral-500 hover:text-neutral-900 flex items-center gap-0.5"
             >
-              View All <ArrowRight className="h-3.5 w-3.5" />
+              View all <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
           {!data || data.recentEnquiries.length === 0 ? (
-            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+            <p className="p-6 text-xs text-neutral-500">
               {t.dashboard.noEnquiries}
             </p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {data.recentEnquiries.map((e) => (
-                <div
-                  key={e.id}
-                  className="rounded-2xl border border-slate-100 bg-slate-50/60 p-4"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-slate-900 truncate">
-                      {e.customerName}
-                    </p>
-                    <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-700 capitalize">
-                      {e.status.replace("_", " ")}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500 truncate">
-                    {e.propertyTitle ?? "General Enquiry"}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-                    <span className="uppercase font-semibold">{e.source}</span>
-                    <span>{formatDate(e.enquiryDate)}</span>
-                  </div>
-                </div>
-              ))}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-neutral-100 text-neutral-400 font-medium">
+                    <th className="px-5 py-3">Customer</th>
+                    <th className="px-5 py-3">Property</th>
+                    <th className="px-5 py-3">Source</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-100">
+                  {data.recentEnquiries.map((e) => (
+                    <tr
+                      key={e.id}
+                      className="hover:bg-neutral-50/60 transition-colors"
+                    >
+                      <td className="px-5 py-3.5 font-medium text-neutral-900">
+                        {e.customerName}
+                      </td>
+                      <td className="px-5 py-3.5 text-neutral-600">
+                        {e.propertyTitle ?? "General Enquiry"}
+                      </td>
+                      <td className="px-5 py-3.5 uppercase text-neutral-500 font-medium">
+                        {e.source}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-medium text-neutral-700 capitalize">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          {e.status.replace("_", " ")}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-right text-neutral-500 tabular-nums">
+                        {formatDate(e.enquiryDate)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </SpringCard>

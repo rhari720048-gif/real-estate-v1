@@ -2,15 +2,16 @@
 
 import { MotionConfig, motion, AnimatePresence } from "motion/react";
 import type { ReactNode } from "react";
+import { X } from "lucide-react";
 
 export const LUXURY_SPRING = {
   type: "spring" as const,
-  stiffness: 280,
-  damping: 24,
-  mass: 0.8,
+  stiffness: 380,
+  damping: 32,
+  mass: 0.7,
 };
 
-export const SMOOTH_EASE = [0.16, 1, 0.3, 1] as const;
+export const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function MotionRoot({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
@@ -19,9 +20,9 @@ export function MotionRoot({ children }: { children: ReactNode }) {
 export function PageWrapper({ children }: { children: ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: SMOOTH_EASE }}
+      transition={{ duration: 0.22, ease: SMOOTH_EASE }}
       className="space-y-6"
     >
       {children}
@@ -42,14 +43,14 @@ export function SpringCard({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14, scale: 0.985 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ ...LUXURY_SPRING, delay }}
-      whileHover={onClick ? { y: -3, transition: { duration: 0.2 } } : { y: -2, transition: { duration: 0.2 } }}
-      whileTap={onClick ? { scale: 0.985 } : undefined}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, delay, ease: SMOOTH_EASE }}
       onClick={onClick}
-      className={`rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-md shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] transition-shadow hover:shadow-[0_12px_32px_-8px_rgba(15,118,110,0.12)] ${
-        onClick ? "cursor-pointer" : ""
+      className={`rounded-xl border border-neutral-200/90 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors ${
+        onClick
+          ? "cursor-pointer hover:border-neutral-300 hover:bg-neutral-50/40"
+          : ""
       } ${className}`}
     >
       {children}
@@ -74,12 +75,12 @@ export function TactileButton({
 }) {
   const styles = {
     primary:
-      "bg-gradient-to-r from-teal-700 to-emerald-600 text-white shadow-md shadow-teal-700/20 hover:from-teal-800 hover:to-emerald-700",
+      "bg-neutral-900 text-white hover:bg-neutral-800 shadow-[0_1px_2px_rgba(0,0,0,0.08)]",
     secondary:
-      "bg-white text-slate-800 border border-slate-200 hover:bg-slate-50 shadow-sm",
-    ghost: "bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-    danger:
-      "bg-rose-600 text-white hover:bg-rose-700 shadow-sm shadow-rose-600/20",
+      "bg-white text-neutral-700 border border-neutral-200 hover:bg-neutral-50 hover:text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
+    ghost:
+      "bg-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
+    danger: "bg-red-600 text-white hover:bg-red-700",
   };
 
   return (
@@ -87,10 +88,9 @@ export function TactileButton({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      whileHover={disabled ? undefined : { scale: 1.015 }}
-      whileTap={disabled ? undefined : { scale: 0.965 }}
-      transition={{ duration: 0.15 }}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] ${styles[variant]} ${className}`}
+      whileTap={disabled ? undefined : { scale: 0.985 }}
+      transition={{ duration: 0.1 }}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[38px] ${styles[variant]} ${className}`}
     >
       {children}
     </motion.button>
@@ -118,26 +118,28 @@ export function ModalShell({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-slate-950/45 backdrop-blur-sm"
+            className="fixed inset-0 bg-neutral-950/40 backdrop-blur-[2px]"
           />
           <motion.div
-            initial={{ opacity: 0, y: 32, scale: 0.96 }}
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.96 }}
-            transition={LUXURY_SPRING}
-            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl`}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl`}
           >
-            <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+            <div className="mb-5 flex items-center justify-between border-b border-neutral-100 pb-3.5">
+              <h3 className="text-base font-semibold text-neutral-900">
+                {title}
+              </h3>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer transition-colors"
               >
-                ✕
+                <X className="h-4 w-4" />
               </button>
             </div>
             {children}
