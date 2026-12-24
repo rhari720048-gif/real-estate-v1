@@ -7,7 +7,7 @@ import {
   notifications,
   properties,
 } from "@/db/schema";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { getClientIp, jsonError } from "@/lib/api-utils";
 import { publicEnquirySchema } from "@/lib/validation";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -102,6 +102,28 @@ export async function POST(req: NextRequest) {
     }
 
     const today = new Date().toISOString().split("T")[0];
+    const [existingLead] = await db
+      .select({ id: leads.id })
+      .from(leads)
+      .where(
+        and(
+          eq(leads.brokerId, broker.id),
+          eq(leads.customerId, customerId),
+          eq(leads.enquiryDate, today),
+          d.propertyId != null
+            ? eq(leads.propertyId, d.propertyId)
+            : isNull(leads.propertyId)
+        )
+      )
+      .limit(1);
+
+    if (existingLead) {
+      return jsonError(
+        "We already received your enquiry for this property today. Our broker will contact you shortly.",
+        409
+      );
+    }
+
     const [lead] = await db
       .insert(leads)
       .values({
