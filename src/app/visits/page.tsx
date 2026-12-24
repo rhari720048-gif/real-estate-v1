@@ -43,7 +43,7 @@ interface OptionItem {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10";
+  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
 
 export default function VisitsPage() {
   const { t } = useBroker();
@@ -221,24 +221,24 @@ export default function VisitsPage() {
           </div>
         ) : filtered.length === 0 ? (
           <SpringCard className="p-10 text-center">
-            <CalendarCheck2 className="mx-auto h-8 w-8 text-neutral-300" />
-            <p className="mt-3 text-xs font-medium text-neutral-500">
+            <CalendarCheck2 className="mx-auto h-8 w-8 text-stone-300" />
+            <p className="mt-3 text-xs font-medium text-stone-500">
               {t.visits.empty}
             </p>
           </SpringCard>
         ) : (
-          <SpringCard className="divide-y divide-neutral-100 overflow-hidden">
+          <SpringCard className="divide-y divide-stone-100 overflow-hidden">
             {filtered.map((v) => (
               <div
                 key={v.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-5 hover:bg-neutral-50/50 transition-colors"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-5 hover:bg-stone-50/50 transition-colors"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-semibold text-neutral-900">
+                    <h3 className="text-sm font-semibold text-stone-900">
                       {v.customerName}
                     </h3>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium capitalize text-neutral-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium capitalize text-stone-700">
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${statusDot(
                           v.status
@@ -247,24 +247,24 @@ export default function VisitsPage() {
                       {v.status}
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-neutral-700">
+                  <p className="text-xs font-medium text-stone-700">
                     {v.propertyTitle}
                   </p>
-                  <p className="text-xs text-neutral-500 flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-neutral-400" />
+                  <p className="text-xs text-stone-500 flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-stone-400" />
                     {v.propertyLocation}
                   </p>
                   {v.notes && (
-                    <p className="text-xs text-neutral-500 pt-0.5">{v.notes}</p>
+                    <p className="text-xs text-stone-500 pt-0.5">{v.notes}</p>
                   )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
                   <div className="text-right tabular-nums">
-                    <p className="text-xs font-medium text-neutral-900">
+                    <p className="text-xs font-medium text-stone-900">
                       {formatDate(v.visitDate)}
                     </p>
-                    <p className="text-[11px] text-neutral-500 flex items-center justify-end gap-1 mt-0.5">
+                    <p className="text-[11px] text-stone-500 flex items-center justify-end gap-1 mt-0.5">
                       <Clock className="h-3 w-3" /> {v.visitTime}
                     </p>
                   </div>
@@ -275,7 +275,7 @@ export default function VisitsPage() {
                         type="button"
                         disabled={busyId === v.id}
                         onClick={() => updateStatus(v.id, "completed")}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-neutral-900 px-2.5 text-xs font-medium text-white hover:bg-neutral-800 cursor-pointer disabled:opacity-50"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-900 px-2.5 text-xs font-medium text-white hover:bg-emerald-800 cursor-pointer disabled:opacity-50"
                       >
                         <Check className="h-3 w-3" />
                         {t.visits.markCompleted}
@@ -284,7 +284,7 @@ export default function VisitsPage() {
                         type="button"
                         disabled={busyId === v.id}
                         onClick={() => updateStatus(v.id, "cancelled")}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-600 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-600 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
                       >
                         <X className="h-3 w-3" />
                         {t.visits.cancel}
@@ -304,7 +304,7 @@ export default function VisitsPage() {
         >
           <form onSubmit={handleSchedule} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Customer *
               </label>
               <select
@@ -323,7 +323,7 @@ export default function VisitsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Property *
               </label>
               <select
@@ -343,7 +343,7 @@ export default function VisitsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Date *
                 </label>
                 <input
@@ -355,7 +355,7 @@ export default function VisitsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Time *
                 </label>
                 <input
@@ -369,7 +369,7 @@ export default function VisitsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Notes
               </label>
               <textarea

@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 420, damping: 30 }}
-              className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-neutral-200/90 bg-white px-4 py-3 shadow-[0_8px_24px_-4px_rgba(16,24,40,0.12)]"
+              className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-stone-200/90 bg-white px-4 py-3 shadow-[0_8px_24px_-4px_rgba(16,24,40,0.12)]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {item.type === "success" && (
@@ -63,9 +63,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
                 )}
                 {item.type === "info" && (
-                  <Info className="h-4 w-4 text-neutral-600 shrink-0" />
+                  <Info className="h-4 w-4 text-stone-600 shrink-0" />
                 )}
-                <p className="text-xs font-medium text-neutral-900 truncate">
+                <p className="text-xs font-medium text-stone-900 truncate">
                   {item.message}
                 </p>
               </div>
@@ -73,7 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => dismiss(item.id)}
                 aria-label="Dismiss notification"
-                className="text-neutral-400 hover:text-neutral-700 cursor-pointer shrink-0"
+                className="text-stone-400 hover:text-stone-700 cursor-pointer shrink-0"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

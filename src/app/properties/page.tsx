@@ -44,7 +44,7 @@ const DEFAULT_PHOTO =
   "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80";
 
 const inputClass =
-  "w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10";
+  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
 
 export default function PropertiesPage() {
   const { t } = useBroker();
@@ -203,7 +203,7 @@ export default function PropertiesPage() {
   const statusDot = (s: Property["status"]) => {
     if (s === "available") return "bg-emerald-500";
     if (s === "rented") return "bg-amber-500";
-    return "bg-neutral-400";
+    return "bg-stone-400";
   };
 
   return (
@@ -224,13 +224,13 @@ export default function PropertiesPage() {
         <SpringCard className="p-3.5">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.properties.searchPlaceholder}
-                className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 pl-9 pr-3.5 py-2 text-xs text-neutral-900 outline-none focus:border-neutral-900 focus:bg-white"
+                className="w-full rounded-lg border border-stone-200 bg-stone-50/70 pl-9 pr-3.5 py-2 text-xs text-stone-900 outline-none focus:border-emerald-800 focus:bg-white"
               />
             </div>
 
@@ -242,8 +242,8 @@ export default function PropertiesPage() {
                   onClick={() => setStatusFilter(st)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
                     statusFilter === st
-                      ? "bg-neutral-900 text-white"
-                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70"
+                      ? "bg-emerald-900 text-white"
+                      : "bg-stone-100 text-stone-600 hover:bg-stone-200/70"
                   }`}
                 >
                   {st}
@@ -256,8 +256,8 @@ export default function PropertiesPage() {
                   onClick={() => setTxFilter(tx)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
                     txFilter === tx
-                      ? "bg-neutral-900 text-white"
-                      : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
+                      ? "bg-emerald-900 text-white"
+                      : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
                   }`}
                 >
                   {tx === "all" ? "Sale & Rent" : tx}
@@ -276,8 +276,8 @@ export default function PropertiesPage() {
           </div>
         ) : items.length === 0 ? (
           <SpringCard className="p-10 text-center">
-            <Building2 className="mx-auto h-8 w-8 text-neutral-300" />
-            <p className="mt-3 text-xs font-medium text-neutral-500">
+            <Building2 className="mx-auto h-8 w-8 text-stone-300" />
+            <p className="mt-3 text-xs font-medium text-stone-500">
               {t.properties.empty}
             </p>
           </SpringCard>
@@ -296,7 +296,7 @@ export default function PropertiesPage() {
                     className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                   />
                   <div className="absolute top-3 left-3 flex gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-medium capitalize text-neutral-800 shadow-xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-medium capitalize text-stone-800 shadow-xs">
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${statusDot(
                           p.status
@@ -304,40 +304,40 @@ export default function PropertiesPage() {
                       />
                       {p.status}
                     </span>
-                    <span className="rounded-md bg-neutral-900/85 px-2 py-0.5 text-[11px] font-medium uppercase text-white">
+                    <span className="rounded-md bg-emerald-950/85 px-2 py-0.5 text-[11px] font-medium uppercase text-white">
                       {p.transactionType}
                     </span>
                   </div>
                 </div>
 
                 <div className="p-4 flex-1 flex flex-col">
-                  <p className="text-lg font-semibold text-neutral-900 tabular-nums">
+                  <p className="text-lg font-semibold text-stone-900 tabular-nums">
                     {formatCompactINR(p.price)}
                     {p.transactionType === "rent" ? (
-                      <span className="text-xs font-normal text-neutral-500">
+                      <span className="text-xs font-normal text-stone-500">
                         {" "}
                         /mo
                       </span>
                     ) : null}
                   </p>
-                  <h3 className="mt-1 text-sm font-medium text-neutral-900 line-clamp-1">
+                  <h3 className="mt-1 text-sm font-medium text-stone-900 line-clamp-1">
                     {p.title}
                   </h3>
-                  <p className="mt-1 flex items-center gap-1 text-xs text-neutral-500">
-                    <MapPin className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
+                  <p className="mt-1 flex items-center gap-1 text-xs text-stone-500">
+                    <MapPin className="h-3.5 w-3.5 text-stone-400 shrink-0" />
                     <span className="truncate">{p.location}</span>
                   </p>
 
-                  <div className="mt-3 flex items-center gap-4 text-xs text-neutral-600 tabular-nums">
+                  <div className="mt-3 flex items-center gap-4 text-xs text-stone-600 tabular-nums">
                     {p.area && (
                       <span className="flex items-center gap-1">
-                        <Maximize2 className="h-3.5 w-3.5 text-neutral-400" />
+                        <Maximize2 className="h-3.5 w-3.5 text-stone-400" />
                         {p.area}
                       </span>
                     )}
                     {p.bedrooms != null && (
                       <span className="flex items-center gap-1">
-                        <BedDouble className="h-3.5 w-3.5 text-neutral-400" />
+                        <BedDouble className="h-3.5 w-3.5 text-stone-400" />
                         {p.bedrooms} {t.properties.bedrooms}
                       </span>
                     )}
@@ -402,7 +402,7 @@ export default function PropertiesPage() {
         >
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Property Title *
               </label>
               <input
@@ -416,7 +416,7 @@ export default function PropertiesPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Property Type
                 </label>
                 <select
@@ -435,7 +435,7 @@ export default function PropertiesPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Transaction
                 </label>
                 <select
@@ -455,7 +455,7 @@ export default function PropertiesPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Price (₹) *
                 </label>
                 <input
@@ -469,7 +469,7 @@ export default function PropertiesPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Status
                 </label>
                 <select
@@ -487,7 +487,7 @@ export default function PropertiesPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Location *
               </label>
               <input
@@ -501,7 +501,7 @@ export default function PropertiesPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Area (sq.ft)
                 </label>
                 <input
@@ -512,7 +512,7 @@ export default function PropertiesPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Bedrooms (optional)
                 </label>
                 <input
@@ -527,7 +527,7 @@ export default function PropertiesPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Photo URL (optional)
               </label>
               <input
@@ -540,7 +540,7 @@ export default function PropertiesPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Description
               </label>
               <textarea
@@ -586,10 +586,10 @@ export default function PropertiesPage() {
                 className="h-56 w-full rounded-xl object-cover"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-2xl font-semibold text-neutral-900 tabular-nums">
+                <p className="text-2xl font-semibold text-stone-900 tabular-nums">
                   {formatCompactINR(viewing.price)}
                 </p>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-medium capitalize text-neutral-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-medium capitalize text-stone-700">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${statusDot(
                       viewing.status
@@ -598,32 +598,32 @@ export default function PropertiesPage() {
                   {viewing.status}
                 </span>
               </div>
-              <p className="text-xs font-medium text-neutral-600 flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-neutral-400" />
+              <p className="text-xs font-medium text-stone-600 flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-stone-400" />
                 {viewing.location}
               </p>
-              <div className="grid grid-cols-3 gap-2 rounded-xl border border-neutral-100 bg-neutral-50 p-3 text-xs">
+              <div className="grid grid-cols-3 gap-2 rounded-xl border border-stone-100 bg-stone-50 p-3 text-xs">
                 <div>
-                  <span className="text-neutral-400 block">Type</span>
-                  <span className="font-medium capitalize text-neutral-900">
+                  <span className="text-stone-400 block">Type</span>
+                  <span className="font-medium capitalize text-stone-900">
                     {viewing.propertyType}
                   </span>
                 </div>
                 <div>
-                  <span className="text-neutral-400 block">Area</span>
-                  <span className="font-medium text-neutral-900">
+                  <span className="text-stone-400 block">Area</span>
+                  <span className="font-medium text-stone-900">
                     {viewing.area || "—"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-neutral-400 block">Bedrooms</span>
-                  <span className="font-medium text-neutral-900 tabular-nums">
+                  <span className="text-stone-400 block">Bedrooms</span>
+                  <span className="font-medium text-stone-900 tabular-nums">
                     {viewing.bedrooms ?? "—"}
                   </span>
                 </div>
               </div>
               {viewing.description && (
-                <p className="text-xs text-neutral-600 leading-relaxed">
+                <p className="text-xs text-stone-600 leading-relaxed">
                   {viewing.description}
                 </p>
               )}

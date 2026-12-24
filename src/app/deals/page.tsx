@@ -38,7 +38,7 @@ interface OptionItem {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10";
+  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
 
 export default function DealsPage() {
   const { t } = useBroker();
@@ -180,8 +180,8 @@ export default function DealsPage() {
           </div>
         ) : deals.length === 0 ? (
           <SpringCard className="p-10 text-center">
-            <BadgeIndianRupee className="mx-auto h-8 w-8 text-neutral-300" />
-            <p className="mt-3 text-xs font-medium text-neutral-500">
+            <BadgeIndianRupee className="mx-auto h-8 w-8 text-stone-300" />
+            <p className="mt-3 text-xs font-medium text-stone-500">
               {t.deals.empty}
             </p>
           </SpringCard>
@@ -197,10 +197,10 @@ export default function DealsPage() {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-semibold text-neutral-900">
+                        <h3 className="text-sm font-semibold text-stone-900">
                           {d.propertyTitle}
                         </h3>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium capitalize text-neutral-700">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium capitalize text-stone-700">
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${statusDot(
                               d.paymentStatus
@@ -209,10 +209,10 @@ export default function DealsPage() {
                           {d.paymentStatus}
                         </span>
                       </div>
-                      <p className="text-xs text-neutral-500 mt-1 tabular-nums">
+                      <p className="text-xs text-stone-500 mt-1 tabular-nums">
                         {d.customerName} · {formatDate(d.dealDate)} ·{" "}
                         {t.deals.dealValue}:{" "}
-                        <strong className="font-medium text-neutral-900">
+                        <strong className="font-medium text-stone-900">
                           {formatCompactINR(d.dealValue)}
                         </strong>
                       </p>
@@ -226,22 +226,22 @@ export default function DealsPage() {
                       }}
                       className="!min-h-[34px] !px-3 !py-1.5 !text-xs"
                     >
-                      <Wallet className="h-3.5 w-3.5 text-neutral-500" />
+                      <Wallet className="h-3.5 w-3.5 text-stone-500" />
                       {t.deals.updatePayment}
                     </TactileButton>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-3 gap-3 rounded-lg border border-neutral-100 bg-neutral-50/70 p-3 text-xs tabular-nums">
+                  <div className="mt-4 grid grid-cols-3 gap-3 rounded-lg border border-stone-100 bg-stone-50/70 p-3 text-xs tabular-nums">
                     <div>
-                      <span className="text-neutral-400 block">
+                      <span className="text-stone-400 block">
                         {t.deals.agreed}
                       </span>
-                      <span className="font-semibold text-neutral-900">
+                      <span className="font-semibold text-stone-900">
                         {formatINR(d.agreedCommission)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-neutral-400 block">
+                      <span className="text-stone-400 block">
                         {t.deals.received}
                       </span>
                       <span className="font-semibold text-emerald-700">
@@ -249,7 +249,7 @@ export default function DealsPage() {
                       </span>
                     </div>
                     <div>
-                      <span className="text-neutral-400 block">
+                      <span className="text-stone-400 block">
                         {t.deals.pending}
                       </span>
                       <span className="font-semibold text-amber-700">
@@ -258,10 +258,10 @@ export default function DealsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
                     <div
                       style={{ width: `${pct}%` }}
-                      className="h-full rounded-full bg-neutral-900 transition-all duration-300"
+                      className="h-full rounded-full bg-emerald-900 transition-all duration-300"
                     />
                   </div>
                 </SpringCard>
@@ -277,7 +277,7 @@ export default function DealsPage() {
         >
           <form onSubmit={handleRecordDeal} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Customer *
               </label>
               <select
@@ -296,7 +296,7 @@ export default function DealsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Property *
               </label>
               <select
@@ -322,7 +322,7 @@ export default function DealsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Deal Date *
                 </label>
                 <input
@@ -334,7 +334,7 @@ export default function DealsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Deal Value (₹) *
                 </label>
                 <input
@@ -350,7 +350,7 @@ export default function DealsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Commission Type
                 </label>
                 <select
@@ -368,7 +368,7 @@ export default function DealsPage() {
               </div>
               {commissionType === "percentage" && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                  <label className="mb-1.5 block text-xs font-medium text-stone-700">
                     Rate (%)
                   </label>
                   <input
@@ -384,7 +384,7 @@ export default function DealsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Agreed Commission (₹) *
                 </label>
                 <input
@@ -397,7 +397,7 @@ export default function DealsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Received Now (₹)
                 </label>
                 <input
@@ -437,14 +437,14 @@ export default function DealsPage() {
         >
           {payDeal && (
             <form onSubmit={handleUpdatePayment} className="space-y-4">
-              <p className="text-xs text-neutral-600 tabular-nums">
+              <p className="text-xs text-stone-600 tabular-nums">
                 {payDeal.propertyTitle} — Agreed:{" "}
-                <strong className="text-neutral-900">
+                <strong className="text-stone-900">
                   {formatINR(payDeal.agreedCommission)}
                 </strong>
               </p>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Total Received Amount (₹)
                 </label>
                 <input

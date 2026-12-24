@@ -54,7 +54,7 @@ interface MatchItem {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10";
+  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
 
 export default function CustomersPage() {
   const { t } = useBroker();
@@ -220,13 +220,13 @@ export default function CustomersPage() {
         <SpringCard className="p-3.5">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.customers.searchPlaceholder}
-                className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 pl-9 pr-3.5 py-2 text-xs text-neutral-900 outline-none focus:border-neutral-900 focus:bg-white"
+                className="w-full rounded-lg border border-stone-200 bg-stone-50/70 pl-9 pr-3.5 py-2 text-xs text-stone-900 outline-none focus:border-emerald-800 focus:bg-white"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -237,8 +237,8 @@ export default function CustomersPage() {
                   onClick={() => setTypeFilter(tp)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
                     typeFilter === tp
-                      ? "bg-neutral-900 text-white"
-                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70"
+                      ? "bg-emerald-900 text-white"
+                      : "bg-stone-100 text-stone-600 hover:bg-stone-200/70"
                   }`}
                 >
                   {tp}
@@ -256,8 +256,8 @@ export default function CustomersPage() {
           </div>
         ) : items.length === 0 ? (
           <SpringCard className="p-10 text-center">
-            <Users className="mx-auto h-8 w-8 text-neutral-300" />
-            <p className="mt-3 text-xs font-medium text-neutral-500">
+            <Users className="mx-auto h-8 w-8 text-stone-300" />
+            <p className="mt-3 text-xs font-medium text-stone-500">
               {t.customers.empty}
             </p>
           </SpringCard>
@@ -268,15 +268,15 @@ export default function CustomersPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-neutral-900">
+                      <h3 className="text-sm font-semibold text-stone-900">
                         {c.name}
                       </h3>
-                      <span className="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium uppercase text-neutral-600">
+                      <span className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium uppercase text-stone-600">
                         {c.customerType}
                       </span>
                     </div>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-neutral-600 tabular-nums">
-                      <Phone className="h-3.5 w-3.5 text-neutral-400" />
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-stone-600 tabular-nums">
+                      <Phone className="h-3.5 w-3.5 text-stone-400" />
                       {c.phone}
                     </p>
                   </div>
@@ -285,7 +285,7 @@ export default function CustomersPage() {
                       type="button"
                       onClick={() => openEdit(c)}
                       aria-label="Edit customer"
-                      className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer"
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 hover:text-stone-900 cursor-pointer"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -294,22 +294,22 @@ export default function CustomersPage() {
                       disabled={busyId === c.id}
                       onClick={() => handleDelete(c.id)}
                       aria-label="Delete customer"
-                      className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap gap-3 text-xs text-neutral-500">
+                <div className="mt-3 flex flex-wrap gap-3 text-xs text-stone-500">
                   {c.preferredLocation && (
                     <span className="flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-neutral-400" />
+                      <MapPin className="h-3.5 w-3.5 text-stone-400" />
                       {c.preferredLocation}
                     </span>
                   )}
                   {(c.budgetMin || c.budgetMax) && (
-                    <span className="font-medium text-neutral-800 tabular-nums">
+                    <span className="font-medium text-stone-800 tabular-nums">
                       Budget: {c.budgetMin ? formatCompactINR(c.budgetMin) : "0"}{" "}
                       – {c.budgetMax ? formatCompactINR(c.budgetMax) : "Any"}
                     </span>
@@ -317,13 +317,13 @@ export default function CustomersPage() {
                 </div>
 
                 {c.requirementNotes && (
-                  <p className="mt-2.5 text-xs text-neutral-500 line-clamp-2">
+                  <p className="mt-2.5 text-xs text-stone-500 line-clamp-2">
                     {c.requirementNotes}
                   </p>
                 )}
 
-                <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-3">
-                  <span className="text-[11px] text-neutral-400 tabular-nums">
+                <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3">
+                  <span className="text-[11px] text-stone-400 tabular-nums">
                     {c.leads?.length ?? 0} linked lead(s)
                   </span>
                   <TactileButton
@@ -331,7 +331,7 @@ export default function CustomersPage() {
                     onClick={() => openMatching(c)}
                     className="!min-h-[32px] !px-2.5 !py-1 !text-xs"
                   >
-                    <SlidersHorizontal className="h-3 w-3 text-neutral-500" />
+                    <SlidersHorizontal className="h-3 w-3 text-stone-500" />
                     {t.customers.matchProperties}
                   </TactileButton>
                 </div>
@@ -349,7 +349,7 @@ export default function CustomersPage() {
           <form onSubmit={handleSave} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Name *
                 </label>
                 <input
@@ -360,7 +360,7 @@ export default function CustomersPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Phone *
                 </label>
                 <input
@@ -374,7 +374,7 @@ export default function CustomersPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Customer Type
                 </label>
                 <select
@@ -390,7 +390,7 @@ export default function CustomersPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Preferred Property Type
                 </label>
                 <select
@@ -410,7 +410,7 @@ export default function CustomersPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Min Budget (₹)
                 </label>
                 <input
@@ -422,7 +422,7 @@ export default function CustomersPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Max Budget (₹)
                 </label>
                 <input
@@ -436,7 +436,7 @@ export default function CustomersPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Preferred Location
               </label>
               <input
@@ -448,7 +448,7 @@ export default function CustomersPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+              <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Requirement Notes
               </label>
               <textarea
@@ -493,27 +493,27 @@ export default function CustomersPage() {
               ))}
             </div>
           ) : matches.length === 0 ? (
-            <p className="rounded-xl bg-neutral-50 p-6 text-center text-xs text-neutral-500">
+            <p className="rounded-xl bg-stone-50 p-6 text-center text-xs text-stone-500">
               {t.customers.noMatches}
             </p>
           ) : (
             <div className="space-y-3">
-              <p className="rounded-lg border border-neutral-200/80 bg-neutral-50 px-3 py-2 text-[11px] text-neutral-500">
+              <p className="rounded-lg border border-stone-200/80 bg-stone-50 px-3 py-2 text-[11px] text-stone-500">
                 Scored by transaction type, budget fit, preferred location, and property type.
               </p>
               {matches.map((m) => (
                 <div
                   key={m.property.id}
-                  className="rounded-xl border border-neutral-200 bg-white p-4"
+                  className="rounded-xl border border-stone-200 bg-white p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h4 className="text-sm font-medium text-neutral-900">
+                      <h4 className="text-sm font-medium text-stone-900">
                         {m.property.title}
                       </h4>
-                      <p className="text-xs text-neutral-500 mt-0.5 tabular-nums">
+                      <p className="text-xs text-stone-500 mt-0.5 tabular-nums">
                         {m.property.location} ·{" "}
-                        <span className="font-semibold text-neutral-900">
+                        <span className="font-semibold text-stone-900">
                           {formatCompactINR(m.property.price)}
                         </span>
                       </p>
@@ -527,7 +527,7 @@ export default function CustomersPage() {
                       {m.matchReasons.map((r) => (
                         <span
                           key={r}
-                          className="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-600"
+                          className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600"
                         >
                           ✓ {r}
                         </span>
@@ -535,7 +535,7 @@ export default function CustomersPage() {
                     </div>
                     <Link
                       href="/visits"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-900 hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-900 hover:underline"
                     >
                       <CalendarCheck2 className="h-3 w-3" />
                       Schedule Visit

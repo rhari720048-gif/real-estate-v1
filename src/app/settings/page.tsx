@@ -13,7 +13,7 @@ import {
 import type { Lang } from "@/lib/i18n";
 
 const inputClass =
-  "w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10";
+  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
 
 export default function SettingsPage() {
   const { broker, t, refreshBroker, logout } = useBroker();
@@ -70,7 +70,7 @@ export default function SettingsPage() {
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                  <label className="mb-1.5 block text-xs font-medium text-stone-700">
                     {t.settings.name}
                   </label>
                   <input
@@ -81,7 +81,7 @@ export default function SettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                  <label className="mb-1.5 block text-xs font-medium text-stone-700">
                     {t.settings.businessName}
                   </label>
                   <input
@@ -95,7 +95,7 @@ export default function SettingsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                  <label className="mb-1.5 block text-xs font-medium text-stone-700">
                     {t.settings.phone}
                   </label>
                   <input
@@ -105,7 +105,7 @@ export default function SettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-neutral-700">
+                  <label className="mb-1.5 block text-xs font-medium text-stone-700">
                     {t.settings.language}
                   </label>
                   <select
@@ -137,10 +137,10 @@ export default function SettingsPage() {
 
           <SpringCard className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-neutral-900">
+              <p className="text-sm font-medium text-stone-900">
                 {t.settings.signOut}
               </p>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-stone-500">
                 End your current broker session on this device.
               </p>
             </div>

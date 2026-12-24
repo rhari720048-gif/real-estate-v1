@@ -70,11 +70,11 @@ export default function ReportsPage() {
             const Icon = c.icon;
             return (
               <SpringCard key={c.label} delay={idx * 0.04} className="p-5">
-                <div className="flex items-center justify-between text-neutral-500">
+                <div className="flex items-center justify-between text-stone-500">
                   <span className="text-xs font-medium">{c.label}</span>
-                  <Icon className="h-4 w-4 text-neutral-400" />
+                  <Icon className="h-4 w-4 text-stone-400" />
                 </div>
-                <p className="mt-3 text-2xl font-semibold tracking-tight text-neutral-900 tabular-nums">
+                <p className="mt-3 text-2xl font-semibold tracking-tight text-stone-900 tabular-nums">
                   {c.value}
                 </p>
               </SpringCard>
@@ -83,21 +83,21 @@ export default function ReportsPage() {
         </div>
 
         <SpringCard delay={0.12} className="overflow-hidden">
-          <div className="border-b border-neutral-100 px-5 py-4">
-            <h2 className="text-sm font-semibold text-neutral-900">
+          <div className="border-b border-stone-100 px-5 py-4">
+            <h2 className="text-sm font-semibold text-stone-900">
               {t.reports.monthlyBreakdown}
             </h2>
           </div>
 
           {!data || data.monthly.length === 0 ? (
-            <p className="p-6 text-xs text-neutral-500">
+            <p className="p-6 text-xs text-stone-500">
               No closed deals recorded yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-neutral-100 font-medium text-neutral-400">
+                  <tr className="border-b border-stone-100 font-medium text-stone-400">
                     <th className="px-5 py-3">{t.reports.month}</th>
                     <th className="px-5 py-3">{t.reports.closedDeals}</th>
                     <th className="px-5 py-3">{t.reports.dealVolume}</th>
@@ -105,16 +105,16 @@ export default function ReportsPage() {
                     <th className="px-5 py-3 text-right">{t.reports.commissionPending}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100 tabular-nums">
+                <tbody className="divide-y divide-stone-100 tabular-nums">
                   {data.monthly.map((m) => (
-                    <tr key={m.month} className="hover:bg-neutral-50/60">
-                      <td className="px-5 py-3.5 font-medium text-neutral-900">
+                    <tr key={m.month} className="hover:bg-stone-50/60">
+                      <td className="px-5 py-3.5 font-medium text-stone-900">
                         {m.month}
                       </td>
-                      <td className="px-5 py-3.5 text-neutral-700">
+                      <td className="px-5 py-3.5 text-stone-700">
                         {m.closedDeals}
                       </td>
-                      <td className="px-5 py-3.5 text-neutral-700">
+                      <td className="px-5 py-3.5 text-stone-700">
                         {formatCompactINR(m.dealVolume)}
                       </td>
                       <td className="px-5 py-3.5 font-medium text-emerald-700">

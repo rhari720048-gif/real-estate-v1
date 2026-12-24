@@ -71,32 +71,32 @@ export function CommandPalette({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.12 }}
             onClick={onClose}
-            className="fixed inset-0 bg-neutral-950/35 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-emerald-950/35 backdrop-blur-[2px]"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -4 }}
             transition={{ type: "spring", stiffness: 420, damping: 32 }}
-            className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+            className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl"
           >
-            <div className="flex items-center gap-2.5 border-b border-neutral-100 px-4 py-3">
-              <Search className="h-4 w-4 text-neutral-400 shrink-0" />
+            <div className="flex items-center gap-2.5 border-b border-stone-100 px-4 py-3">
+              <Search className="h-4 w-4 text-stone-400 shrink-0" />
               <input
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to page..."
-                className="w-full bg-transparent text-sm text-neutral-900 placeholder:text-neutral-400 outline-none"
+                className="w-full bg-transparent text-sm text-stone-900 placeholder:text-stone-400 outline-none"
               />
-              <kbd className="rounded border border-neutral-200 bg-neutral-50 px-1.5 py-0.5 text-[10px] font-medium text-neutral-400">
+              <kbd className="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 text-[10px] font-medium text-stone-400">
                 ESC
               </kbd>
             </div>
 
             <div className="max-h-72 overflow-y-auto p-1.5">
               {filtered.length === 0 ? (
-                <p className="py-6 text-center text-xs text-neutral-400">
+                <p className="py-6 text-center text-xs text-stone-400">
                   No matching pages.
                 </p>
               ) : (
@@ -107,13 +107,13 @@ export function CommandPalette({
                       key={cmd.href}
                       type="button"
                       onClick={() => run(cmd.href)}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer transition-colors"
+                      className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-xs font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 cursor-pointer transition-colors"
                     >
                       <span className="flex items-center gap-2.5">
-                        <Icon className="h-4 w-4 text-neutral-400" />
+                        <Icon className="h-4 w-4 text-stone-400" />
                         {cmd.label}
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5 text-neutral-300" />
+                      <ArrowRight className="h-3.5 w-3.5 text-stone-300" />
                     </button>
                   );
                 })

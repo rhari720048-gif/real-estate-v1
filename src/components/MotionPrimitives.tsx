@@ -126,24 +126,24 @@ export function ModalShell({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
             onClick={onClose}
-            className="fixed inset-0 bg-neutral-950/40 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-emerald-950/40 backdrop-blur-[2px]"
           />
           <motion.div
             initial={{ opacity: 0, y: 12, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={LUXURY_SPRING}
-            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl`}
+            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl`}
           >
-            <div className="mb-5 flex items-center justify-between border-b border-neutral-100 pb-3.5">
-              <h3 className="text-base font-semibold text-neutral-900">
+            <div className="mb-5 flex items-center justify-between border-b border-stone-100 pb-3.5">
+              <h3 className="text-base font-semibold text-stone-900">
                 {title}
               </h3>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -179,22 +179,22 @@ export function DrawerShell({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-neutral-950/35 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-emerald-950/35 backdrop-blur-[2px]"
           />
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={DRAWER_SPRING}
-            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-neutral-200 bg-white shadow-2xl"
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-stone-200 bg-white shadow-2xl"
           >
-            <div className="flex items-start justify-between border-b border-neutral-100 px-6 py-4">
+            <div className="flex items-start justify-between border-b border-stone-100 px-6 py-4">
               <div className="min-w-0 pr-4">
-                <h3 className="text-base font-semibold text-neutral-900 truncate">
+                <h3 className="text-base font-semibold text-stone-900 truncate">
                   {title}
                 </h3>
                 {subtitle && (
-                  <p className="text-xs text-neutral-500 truncate mt-0.5">
+                  <p className="text-xs text-stone-500 truncate mt-0.5">
                     {subtitle}
                   </p>
                 )}
@@ -203,7 +203,7 @@ export function DrawerShell({
                 type="button"
                 onClick={onClose}
                 aria-label="Close drawer"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer transition-colors shrink-0"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer transition-colors shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -219,7 +219,7 @@ export function DrawerShell({
 export function SkeletonBlock({ className = "h-24" }: { className?: string }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border border-neutral-200/70 bg-neutral-100/80 ${className}`}
+      className={`relative overflow-hidden rounded-xl border border-stone-200/70 bg-stone-100/80 ${className}`}
     >
       <motion.div
         initial={{ x: "-100%" }}
