@@ -27,9 +27,28 @@ export function OfflineExperience({
     if (checking) return;
     setChecking(true);
     setAttemptCount((c) => c + 1);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
     try {
-      const res = await fetch("/", { method: "HEAD", cache: "no-store" });
-      if (res.ok || navigator.onLine) {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        return;
+      }
+
+      // Probe an external internet endpoint (no-cors) so localhost doesn't falsely report online when Wi-Fi is off
+      await fetch("https://www.gstatic.com/generate_204", {
+        method: "HEAD",
+        mode: "no-cors",
+        cache: "no-store",
+        signal: controller.signal,
+      });
+
+      const localRes = await fetch("/", {
+        method: "HEAD",
+        cache: "no-store",
+        signal: controller.signal,
+      });
+
+      if (localRes.ok && navigator.onLine) {
         setReconnected(true);
         setTimeout(() => {
           onReconnect?.();
@@ -38,6 +57,7 @@ export function OfflineExperience({
     } catch {
       // Still offline
     } finally {
+      clearTimeout(timer);
       setChecking(false);
     }
   }, [checking, onReconnect]);
