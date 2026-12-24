@@ -55,7 +55,7 @@ export default function LoginPage() {
       }
 
       await refreshBroker();
-      router.replace("/");
+      router.replace("/dashboard");
     } catch {
       setError("Network error. Please try again.");
       setSubmitting(false);

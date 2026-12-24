@@ -20,7 +20,7 @@ import {
 import { formatCompactINR } from "@/lib/format";
 
 const COMMANDS = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Properties", href: "/properties", icon: Building2 },
   { label: "Customers & Matching", href: "/customers", icon: Users },
   { label: "Leads & Follow-ups", href: "/leads", icon: MessageSquareMore },

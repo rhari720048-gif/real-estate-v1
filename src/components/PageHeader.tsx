@@ -23,7 +23,7 @@ export function PageHeader({
           aria-label="Breadcrumb"
           className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-stone-400"
         >
-          <Link href="/" className="hover:text-stone-700 transition-colors">
+          <Link href="/dashboard" className="hover:text-stone-700 transition-colors">
             {t.nav.dashboard}
           </Link>
           <ChevronRight className="h-3 w-3" />

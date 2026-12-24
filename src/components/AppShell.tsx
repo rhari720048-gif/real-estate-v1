@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (!broker) return null;
 
   const navItems = [
-    { href: "/", label: t.nav.dashboard, icon: LayoutDashboard },
+    { href: "/dashboard", label: t.nav.dashboard, icon: LayoutDashboard },
     { href: "/properties", label: t.nav.properties, icon: Building2 },
     { href: "/customers", label: t.nav.customers, icon: Users },
     { href: "/leads", label: t.nav.leads, icon: MessageSquareMore },
