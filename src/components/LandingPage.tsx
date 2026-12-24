@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Search,
   MapPin,
@@ -14,9 +14,14 @@ import {
   Send,
   Eye,
   Building2,
+  ShieldCheck,
+  CalendarCheck2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import {
   DrawerShell,
+  LUXURY_SPRING,
   SkeletonBlock,
   SMOOTH_EASE,
   TactileButton,
@@ -46,10 +51,10 @@ interface PublicProperty {
 }
 
 const DEFAULT_PHOTO =
-  "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80";
+  "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80";
 
 const inputClass =
-  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
+  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition-colors focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
 
 export function LandingPage() {
   const { toast } = useToast();
@@ -57,10 +62,14 @@ export function LandingPage() {
   const [properties, setProperties] = useState<PublicProperty[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Hero spotlight index
+  const [spotIdx, setSpotIdx] = useState(0);
+
   // Search & filters
   const [search, setSearch] = useState("");
   const [txFilter, setTxFilter] = useState<"all" | "sale" | "rent">("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [locChip, setLocChip] = useState("all");
 
   // Details drawer
   const [viewing, setViewing] = useState<PublicProperty | null>(null);
@@ -89,9 +98,36 @@ export function LandingPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  // Auto-advance spotlight gently
+  useEffect(() => {
+    if (properties.length <= 1) return;
+    const id = setInterval(() => {
+      setSpotIdx((i) => (i + 1) % Math.min(properties.length, 4));
+    }, 5500);
+    return () => clearInterval(id);
+  }, [properties.length]);
+
+  const spotlightList = properties.slice(0, 4);
+  const currentSpot = spotlightList[spotIdx] ?? null;
+
+  const locationChips = useMemo(() => {
+    const areas = new Set<string>();
+    for (const p of properties) {
+      const area = p.location.split(",")[0]?.trim();
+      if (area) areas.add(area);
+    }
+    return ["all", ...Array.from(areas).slice(0, 5)];
+  }, [properties]);
+
   const filteredProperties = properties.filter((p) => {
     if (txFilter !== "all" && p.transactionType !== txFilter) return false;
     if (typeFilter !== "all" && p.propertyType !== typeFilter) return false;
+    if (
+      locChip !== "all" &&
+      !p.location.toLowerCase().includes(locChip.toLowerCase())
+    ) {
+      return false;
+    }
     if (search.trim()) {
       const q = search.toLowerCase().trim();
       return (
@@ -148,20 +184,23 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf9f6] text-stone-900">
+    <div className="min-h-screen bg-[#faf9f6] text-stone-900 selection:bg-emerald-900 selection:text-white">
       {/* Sticky Navbar */}
       <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#faf9f6]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900 text-white font-bold text-xs">
+            <motion.div
+              whileHover={{ scale: 1.04 }}
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900 text-white font-bold text-xs shadow-xs"
+            >
               GZ
-            </div>
+            </motion.div>
             <div>
               <p className="text-sm font-semibold text-stone-900 leading-tight">
                 {broker?.businessName ?? "GEN-Z Realty"}
               </p>
               {broker?.phone && (
-                <p className="text-[11px] text-stone-500 flex items-center gap-1">
+                <p className="text-[11px] text-stone-500 flex items-center gap-1 tabular-nums">
                   <Phone className="h-3 w-3" /> {broker.phone}
                 </p>
               )}
@@ -173,13 +212,13 @@ export function LandingPage() {
               href="#properties-section"
               className="hidden sm:inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium text-stone-600 hover:text-stone-900 transition-colors"
             >
-              Properties
+              Browse Properties
             </a>
             <a
               href="#enquiry-form"
               className="hidden sm:inline-flex items-center rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors"
             >
-              Send Enquiry
+              Enquire Now
             </a>
             <Link
               href="/login"
@@ -192,101 +231,290 @@ export function LandingPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-12">
-        {/* Customer Hero + Search Bar */}
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: SMOOTH_EASE }}
-          className="relative overflow-hidden rounded-2xl bg-emerald-950 p-6 sm:p-10 text-white shadow-[0_12px_36px_-10px_rgba(6,78,59,0.35)]"
-        >
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.06]"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
-              backgroundSize: "32px 32px",
-            }}
-          />
+      <main className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 space-y-14">
+        {/* Split Editorial Hero + Interactive Featured Spotlight */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: SMOOTH_EASE }}
+            className="lg:col-span-6 space-y-6"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-xs font-medium text-emerald-900">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              Curated Residential &amp; Commercial Listings
+            </div>
 
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-700/60 bg-emerald-900/60 px-3 py-1 text-[11px] font-medium text-emerald-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Verified Listings · Direct Broker Assistance
-            </span>
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
-              Find your next home, plot, or commercial space.
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1] text-stone-900">
+              Discover spaces{" "}
+              <span className="text-emerald-900">worth coming home to.</span>
             </h1>
-            <p className="text-xs sm:text-sm text-emerald-200/85 leading-relaxed">
-              Search available properties by location or budget, inspect full
-              details, and send a direct enquiry to schedule a site visit.
+
+            <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-lg">
+              Explore verified apartments, independent villas, plots, and
+              commercial spaces. Compare details and book a direct site visit
+              with {broker?.name ?? "our property advisor"}.
             </p>
-          </div>
 
-          {/* Interactive Search & Filter Bar */}
-          <div className="relative z-10 mt-7 grid grid-cols-1 md:grid-cols-12 gap-2.5 rounded-xl bg-white p-2.5 text-stone-900 shadow-lg">
-            <div className="relative md:col-span-6">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search location or property (e.g. Anna Nagar, Villa)..."
-                className="w-full rounded-lg border border-stone-200 bg-stone-50/60 pl-9 pr-3 py-2 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:bg-white"
-              />
+            {/* Quick Search Box right in Hero */}
+            <div className="rounded-2xl border border-stone-200/90 bg-white p-3 shadow-[0_12px_32px_-12px_rgba(28,25,23,0.1)] space-y-2.5">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by location or property (e.g. Anna Nagar, Villa)..."
+                  className="w-full rounded-lg border border-stone-200 bg-stone-50/60 pl-9 pr-3 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:bg-white"
+                />
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <CustomSelect
+                  compact
+                  value={txFilter}
+                  onChange={(v) => setTxFilter(v as "all" | "sale" | "rent")}
+                  options={[
+                    { value: "all", label: "Buy & Rent" },
+                    { value: "sale", label: "For Sale" },
+                    { value: "rent", label: "For Rent" },
+                  ]}
+                />
+                <CustomSelect
+                  compact
+                  value={typeFilter}
+                  onChange={setTypeFilter}
+                  options={[
+                    { value: "all", label: "All Types" },
+                    { value: "apartment", label: "Apartment" },
+                    { value: "villa", label: "Villa" },
+                    { value: "house", label: "House" },
+                    { value: "plot", label: "Plot / Land" },
+                    { value: "commercial", label: "Commercial" },
+                  ]}
+                />
+                <a
+                  href="#properties-section"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 transition-colors"
+                >
+                  View {filteredProperties.length} Results
+                </a>
+              </div>
             </div>
-            <div className="md:col-span-3">
-              <CustomSelect
-                value={txFilter}
-                onChange={(v) => setTxFilter(v as "all" | "sale" | "rent")}
-                options={[
-                  { value: "all", label: "Buy & Rent" },
-                  { value: "sale", label: "For Sale" },
-                  { value: "rent", label: "For Rent" },
-                ]}
-              />
-            </div>
-            <div className="md:col-span-3">
-              <CustomSelect
-                value={typeFilter}
-                onChange={setTypeFilter}
-                options={[
-                  { value: "all", label: "All Types" },
-                  { value: "apartment", label: "Apartment" },
-                  { value: "villa", label: "Villa" },
-                  { value: "house", label: "Independent House" },
-                  { value: "plot", label: "Plot / Land" },
-                  { value: "commercial", label: "Commercial" },
-                ]}
-              />
-            </div>
-          </div>
-        </motion.section>
+          </motion.div>
 
-        {/* Available Properties Grid */}
+          {/* Interactive Featured Property Spotlight Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.08, ease: SMOOTH_EASE }}
+            className="lg:col-span-6"
+          >
+            {loading || !currentSpot ? (
+              <SkeletonBlock className="h-[380px] rounded-2xl" />
+            ) : (
+              <div className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_20px_50px_-14px_rgba(28,25,23,0.14)]">
+                <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-stone-100">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={currentSpot.id}
+                      src={currentSpot.photos?.[0] || DEFAULT_PHOTO}
+                      alt={currentSpot.title}
+                      initial={{ opacity: 0.4, scale: 1.04 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0.4 }}
+                      transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                      className="h-full w-full object-cover"
+                    />
+                  </AnimatePresence>
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent" />
+
+                  {/* Top Badges & Arrows */}
+                  <div className="absolute top-4 inset-x-4 flex items-center justify-between">
+                    <span className="rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-950 shadow-xs">
+                      Featured · For {currentSpot.transactionType}
+                    </span>
+                    {spotlightList.length > 1 && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          aria-label="Previous featured property"
+                          onClick={() =>
+                            setSpotIdx(
+                              (i) =>
+                                (i - 1 + spotlightList.length) %
+                                spotlightList.length
+                            )
+                          }
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-stone-800 hover:bg-white cursor-pointer shadow-xs transition-transform active:scale-95"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Next featured property"
+                          onClick={() =>
+                            setSpotIdx((i) => (i + 1) % spotlightList.length)
+                          }
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-stone-800 hover:bg-white cursor-pointer shadow-xs transition-transform active:scale-95"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Spotlight Overlay */}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentSpot.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.25 }}
+                      className="absolute bottom-4 inset-x-4 text-white flex items-end justify-between gap-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xl font-semibold tabular-nums">
+                          {formatCompactINR(currentSpot.price)}
+                          {currentSpot.transactionType === "rent" ? " /mo" : ""}
+                        </p>
+                        <p className="text-sm font-medium truncate">
+                          {currentSpot.title}
+                        </p>
+                        <p className="text-xs text-stone-200 flex items-center gap-1 mt-0.5">
+                          <MapPin className="h-3 w-3" /> {currentSpot.location}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setViewing(currentSpot)}
+                        className="shrink-0 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-stone-900 hover:bg-emerald-50 cursor-pointer transition-colors"
+                      >
+                        Inspect
+                      </button>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {/* Progress Dots */}
+                {spotlightList.length > 1 && (
+                  <div className="flex items-center justify-between px-4 py-3 bg-white">
+                    <span className="text-[11px] font-medium text-stone-500">
+                      {currentSpot.area || "Verified Listing"}
+                      {currentSpot.bedrooms
+                        ? ` · ${currentSpot.bedrooms} Beds`
+                        : ""}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {spotlightList.map((item, idx) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-label={`Show ${item.title}`}
+                          onClick={() => setSpotIdx(idx)}
+                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            spotIdx === idx
+                              ? "w-5 bg-emerald-900"
+                              : "w-1.5 bg-stone-300 hover:bg-stone-400"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </motion.div>
+        </section>
+
+        {/* Trust Pillars Strip */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            {
+              icon: ShieldCheck,
+              title: "Verified Listings Only",
+              desc: "Every property is directly managed and checked for availability.",
+            },
+            {
+              icon: CalendarCheck2,
+              title: "Fast Site Visits",
+              desc: "Pick a property and schedule an in-person tour with zero hassle.",
+            },
+            {
+              icon: Phone,
+              title: "Direct Broker Support",
+              desc: `Speak directly with ${broker?.name ?? "our team"} — no middlemen.`,
+            },
+          ].map((pillar, i) => {
+            const Icon = pillar.icon;
+            return (
+              <motion.div
+                key={pillar.title}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.25, delay: i * 0.05 }}
+                whileHover={{ y: -2 }}
+                className="flex items-start gap-3.5 rounded-xl border border-stone-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(28,25,23,0.03)]"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-stone-900">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-stone-500 leading-relaxed">
+                    {pillar.desc}
+                  </p>
+                </div>
+              </motion.div>
+            );
+          })}
+        </section>
+
+        {/* Available Properties Showcase + Location Chips */}
         <section id="properties-section" className="scroll-mt-20 space-y-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-stone-900">
+              <h2 className="text-xl font-semibold tracking-tight text-stone-900">
                 Available Properties
               </h2>
-              <p className="text-xs text-stone-500">
-                Showing {filteredProperties.length} matching listing(s)
+              <p className="text-xs text-stone-500 mt-0.5">
+                Showing {filteredProperties.length} of {properties.length} available listing(s)
               </p>
             </div>
-            {(search || txFilter !== "all" || typeFilter !== "all") && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  setTxFilter("all");
-                  setTypeFilter("all");
-                }}
-                className="text-xs font-medium text-emerald-900 hover:underline cursor-pointer"
-              >
-                Reset filters
-              </button>
-            )}
+
+            {/* Sliding Location Filter Chips */}
+            <div className="flex flex-wrap gap-1.5">
+              {locationChips.map((chip) => {
+                const active = locChip === chip;
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setLocChip(chip)}
+                    className={`relative rounded-lg px-3 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
+                      active
+                        ? "text-white"
+                        : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+                    }`}
+                  >
+                    {active && (
+                      <motion.div
+                        layoutId="landingLocChip"
+                        transition={LUXURY_SPRING}
+                        className="absolute inset-0 rounded-lg bg-emerald-900 -z-0"
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {chip === "all" ? "All Locations" : chip}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {loading ? (
@@ -296,28 +524,41 @@ export function LandingPage() {
               ))}
             </div>
           ) : filteredProperties.length === 0 ? (
-            <div className="rounded-xl border border-stone-200 bg-white p-10 text-center">
+            <div className="rounded-xl border border-stone-200 bg-white p-10 text-center space-y-3">
               <Building2 className="mx-auto h-8 w-8 text-stone-300" />
-              <p className="mt-3 text-xs font-medium text-stone-500">
-                No properties match your search. Submit your requirement below!
+              <p className="text-xs font-medium text-stone-500">
+                No properties match your current filter.
               </p>
+              <TactileButton
+                variant="secondary"
+                onClick={() => {
+                  setSearch("");
+                  setTxFilter("all");
+                  setTypeFilter("all");
+                  setLocChip("all");
+                }}
+              >
+                Clear All Filters
+              </TactileButton>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {filteredProperties.map((p, idx) => (
                 <motion.div
                   key={p.id}
+                  layout
                   initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22, delay: idx * 0.04 }}
-                  whileHover={{ y: -2 }}
-                  className="group overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] flex flex-col"
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-30px" }}
+                  transition={{ duration: 0.24, delay: idx * 0.04 }}
+                  whileHover={{ y: -3 }}
+                  className="group overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] hover:shadow-[0_12px_28px_-10px_rgba(28,25,23,0.1)] transition-shadow flex flex-col"
                 >
-                  <div className="relative h-44 bg-stone-100 overflow-hidden">
+                  <div className="relative h-48 bg-stone-100 overflow-hidden">
                     <img
                       src={p.photos?.[0] || DEFAULT_PHOTO}
                       alt={p.title}
-                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                     />
                     <span className="absolute top-3 left-3 rounded-md bg-emerald-950/85 px-2 py-0.5 text-[11px] font-medium uppercase text-white">
                       For {p.transactionType}
@@ -370,9 +611,10 @@ export function LandingPage() {
                       </TactileButton>
                       <TactileButton
                         onClick={() => startEnquiry(p.id)}
-                        className="flex-1 !min-h-[34px] !text-xs"
+                        className="flex-1 !min-h-[34px] !text-xs group/btn"
                       >
                         Enquire
+                        <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-0.5" />
                       </TactileButton>
                     </div>
                   </div>
@@ -384,7 +626,13 @@ export function LandingPage() {
 
         {/* Customer Enquiry Form */}
         <section id="enquiry-form" className="scroll-mt-20">
-          <div className="mx-auto max-w-2xl rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(28,25,23,0.05)]">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.3 }}
+            className="mx-auto max-w-2xl rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8 shadow-[0_8px_30px_-12px_rgba(28,25,23,0.08)]"
+          >
             <div className="mb-6 border-b border-stone-100 pb-4">
               <h2 className="text-lg font-semibold text-stone-900">
                 Submit a Property Enquiry
@@ -398,6 +646,7 @@ export function LandingPage() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
+                transition={LUXURY_SPRING}
                 className="py-8 text-center space-y-3"
               >
                 <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700" />
@@ -540,7 +789,7 @@ export function LandingPage() {
                 </TactileButton>
               </form>
             )}
-          </div>
+          </motion.div>
         </section>
       </main>
 
