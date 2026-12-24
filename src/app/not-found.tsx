@@ -3,47 +3,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { ArrowLeft, Home } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
-const LUXURY_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
-
-const containerVariants = {
-  hidden: { opacity: 0, y: 16, scale: 0.97 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.45,
-      ease: LUXURY_EASE,
-      staggerChildren: 0.07,
-      delayChildren: 0.08,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 10, filter: "blur(4px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.38, ease: LUXURY_EASE },
-  },
-};
+const CINEMATIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export default function NotFoundPage() {
   const router = useRouter();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const smoothX = useSpring(mouseX, { stiffness: 220, damping: 24, mass: 0.55 });
-  const smoothY = useSpring(mouseY, { stiffness: 220, damping: 24, mass: 0.55 });
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 28, mass: 0.8 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 28, mass: 0.8 });
 
-  const rotateX = useTransform(smoothY, [-200, 200], [4, -4]);
-  const rotateY = useTransform(smoothX, [-200, 200], [-5, 5]);
-  const svgX = useTransform(smoothX, [-200, 200], [-4, 4]);
-  const svgY = useTransform(smoothY, [-200, 200], [-3, 3]);
+  const bgX = useTransform(smoothX, [-400, 400], [14, -14]);
+  const bgY = useTransform(smoothY, [-300, 300], [10, -10]);
+  const numX = useTransform(smoothX, [-400, 400], [-8, 8]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -60,183 +34,121 @@ export default function NotFoundPage() {
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="min-h-screen bg-[#faf9f6] text-stone-900 flex items-center justify-center px-4 py-10 selection:bg-emerald-900 selection:text-white"
+      className="relative min-h-screen bg-[#0c1411] text-[#faf9f6] flex flex-col justify-between overflow-hidden selection:bg-emerald-400 selection:text-stone-950"
     >
+      {/* Subtle Parallax Architectural Backdrop */}
       <motion.div
-        style={{ rotateX, rotateY, transformPerspective: 950 }}
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="w-full max-w-md rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8 text-center shadow-[0_20px_50px_-20px_rgba(28,25,23,0.14)]"
+        style={{ x: bgX, y: bgY, scale: 1.06 }}
+        initial={{ opacity: 0, scale: 1.12 }}
+        animate={{ opacity: 0.24, scale: 1.06 }}
+        transition={{ duration: 1.4, ease: CINEMATIC_EASE }}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
       >
-        {/* Minimal Animated Architectural Wireframe */}
-        <motion.div
-          style={{ x: svgX, y: svgY }}
-          whileHover={{ scale: 1.04 }}
-          transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="mx-auto mb-5 flex justify-center"
-        >
-          <svg
-            viewBox="0 0 180 92"
-            className="w-40 h-auto overflow-visible"
-            aria-hidden="true"
-          >
-            {/* Ground Baseline */}
-            <motion.line
-              x1="18"
-              y1="78"
-              x2="162"
-              y2="78"
-              stroke="#d6d3d1"
-              strokeWidth="1.5"
-              strokeDasharray="3 3"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 0.55, ease: LUXURY_EASE }}
-            />
-
-            {/* Main House Frame */}
-            <motion.path
-              d="M56 78 V42 L90 16 L124 42 V78"
-              fill="none"
-              stroke="#064e3b"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.75, delay: 0.08, ease: LUXURY_EASE }}
-            />
-
-            {/* Roof Overhang */}
-            <motion.path
-              d="M48 48 L90 16 L132 48"
-              fill="none"
-              stroke="#10b981"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.28, ease: LUXURY_EASE }}
-            />
-
-            {/* Doorway */}
-            <motion.path
-              d="M82 78 V55 H98 V78"
-              fill="none"
-              stroke="#78716c"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.45, delay: 0.42, ease: LUXURY_EASE }}
-            />
-
-            {/* Apex Pin + Dual Survey Ripples */}
-            <motion.circle
-              cx="90"
-              cy="16"
-              r="3"
-              fill="#059669"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{
-                delay: 0.55,
-                type: "spring",
-                stiffness: 340,
-                damping: 16,
-              }}
-            />
-            <motion.circle
-              cx="90"
-              cy="16"
-              r="11"
-              fill="none"
-              stroke="#10b981"
-              strokeWidth="1.2"
-              initial={{ scale: 0.35, opacity: 0.75 }}
-              animate={{ scale: 1.7, opacity: 0 }}
-              transition={{
-                repeat: Infinity,
-                duration: 2.2,
-                ease: "easeOut",
-                delay: 0.65,
-              }}
-            />
-            <motion.circle
-              cx="90"
-              cy="16"
-              r="11"
-              fill="none"
-              stroke="#34d399"
-              strokeWidth="1"
-              initial={{ scale: 0.35, opacity: 0.6 }}
-              animate={{ scale: 1.7, opacity: 0 }}
-              transition={{
-                repeat: Infinity,
-                duration: 2.2,
-                ease: "easeOut",
-                delay: 1.75,
-              }}
-            />
-          </svg>
-        </motion.div>
-
-        <motion.p
-          variants={itemVariants}
-          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-widest text-emerald-900 mb-2"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
-          Error 404
-        </motion.p>
-
-        <motion.h1
-          variants={itemVariants}
-          className="text-2xl font-semibold tracking-tight text-stone-900"
-        >
-          Page not found
-        </motion.h1>
-
-        <motion.p
-          variants={itemVariants}
-          className="mt-2 text-sm text-stone-500 leading-relaxed"
-        >
-          This listing or page may have moved or doesn&apos;t exist.
-        </motion.p>
-
-        <motion.div
-          variants={itemVariants}
-          className="mt-6 flex items-center justify-center gap-2.5"
-        >
-          <motion.div
-            whileHover={{ y: -1.5 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 420, damping: 24 }}
-          >
-            <Link
-              href="/"
-              className="group inline-flex items-center gap-1.5 rounded-xl bg-emerald-900 px-4 py-2 text-xs font-medium text-white shadow-xs hover:bg-emerald-800 transition-colors"
-            >
-              <Home className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" />
-              Back to Home
-            </Link>
-          </motion.div>
-
-          <motion.button
-            type="button"
-            onClick={() => router.back()}
-            whileHover={{ y: -1.5 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 420, damping: 24 }}
-            className="group inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 cursor-pointer transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
-            Go Back
-          </motion.button>
-        </motion.div>
+        <img
+          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80"
+          alt=""
+          className="h-full w-full object-cover grayscale contrast-125"
+        />
       </motion.div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c1411] via-[#0c1411]/75 to-[#0c1411]/60"
+      />
+
+      {/* Top Editorial Bar */}
+      <motion.header
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: CINEMATIC_EASE }}
+        className="relative z-10 mx-auto w-full max-w-6xl px-6 pt-7 flex items-center justify-between text-xs tracking-[0.18em] uppercase text-stone-400"
+      >
+        <Link
+          href="/"
+          className="text-stone-200 hover:text-emerald-300 transition-colors font-medium"
+        >
+          GEN-Z Realty
+        </Link>
+        <span className="tabular-nums">Unmapped Coordinate</span>
+      </motion.header>
+
+      {/* Center Monumental Typography */}
+      <main className="relative z-10 mx-auto w-full max-w-6xl px-6 my-auto py-12">
+        <div className="overflow-hidden">
+          <motion.div
+            style={{ x: numX }}
+            initial={{ y: "100%", opacity: 0 }}
+            animate={{ y: "0%", opacity: 1 }}
+            transition={{ duration: 0.9, ease: CINEMATIC_EASE }}
+          >
+            <h1 className="text-[clamp(5.5rem,18vw,13.5rem)] font-light tracking-[-0.06em] leading-[0.88] text-[#faf9f6] tabular-nums select-none">
+              404
+            </h1>
+          </motion.div>
+        </div>
+
+        {/* Precision Hairline Sweep */}
+        <motion.div
+          initial={{ scaleX: 0, originX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.95, delay: 0.2, ease: CINEMATIC_EASE }}
+          className="my-7 h-px w-full bg-white/15"
+        />
+
+        {/* Asymmetric Editorial Footer */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+          <div className="md:col-span-7 overflow-hidden">
+            <motion.p
+              initial={{ y: "100%", opacity: 0 }}
+              animate={{ y: "0%", opacity: 1 }}
+              transition={{ duration: 0.75, delay: 0.32, ease: CINEMATIC_EASE }}
+              className="text-xl sm:text-2xl font-normal tracking-tight text-stone-100"
+            >
+              This address isn&apos;t on our map.
+            </motion.p>
+            <motion.p
+              initial={{ y: "100%", opacity: 0 }}
+              animate={{ y: "0%", opacity: 1 }}
+              transition={{ duration: 0.75, delay: 0.42, ease: CINEMATIC_EASE }}
+              className="mt-2 text-sm text-stone-400 max-w-md leading-relaxed"
+            >
+              The property listing may have been sold, archived, or the route
+              does not exist.
+            </motion.p>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.5, ease: CINEMATIC_EASE }}
+            className="md:col-span-5 flex flex-wrap md:justify-end items-center gap-3"
+          >
+            <motion.button
+              type="button"
+              onClick={() => router.back()}
+              whileTap={{ scale: 0.97 }}
+              className="group inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-xs font-medium tracking-wide text-stone-300 hover:border-white/35 hover:text-white cursor-pointer transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-0.5" />
+              Go Back
+            </motion.button>
+
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Link
+                href="/"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#faf9f6] px-5 py-2.5 text-xs font-semibold tracking-wide text-stone-950 hover:bg-emerald-300 transition-colors"
+              >
+                Return Home
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </motion.div>
+          </motion.div>
+        </div>
+      </main>
+
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-6 text-[11px] tracking-widest uppercase text-stone-500">
+        404 · Not Found
+      </div>
     </div>
   );
 }

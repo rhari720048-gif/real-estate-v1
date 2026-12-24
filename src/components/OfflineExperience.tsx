@@ -3,35 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { CheckCircle2, Home, RefreshCw, WifiOff } from "lucide-react";
+import { ArrowUpRight, RotateCw } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 
-const LUXURY_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 16, scale: 0.97 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.42,
-      ease: LUXURY_EASE,
-      staggerChildren: 0.06,
-      delayChildren: 0.06,
-    },
-  },
-};
-
-const childVariants = {
-  hidden: { opacity: 0, y: 8, filter: "blur(4px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.34, ease: LUXURY_EASE },
-  },
-};
+const CINEMATIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function OfflineExperience({
   onReconnect,
@@ -71,7 +46,7 @@ export function OfflineExperience({
         setReconnected(true);
         setTimeout(() => {
           onReconnect?.();
-        }, 700);
+        }, 750);
       }
     } catch {
       // Still offline
@@ -88,216 +63,162 @@ export function OfflineExperience({
     : "offline";
 
   return (
-    <div className="min-h-screen bg-[#faf9f6] text-stone-900 flex items-center justify-center px-4 py-10 selection:bg-emerald-900 selection:text-white">
-      <motion.div
-        variants={cardVariants}
-        initial="hidden"
-        animate="visible"
-        className="w-full max-w-sm rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8 text-center shadow-[0_20px_50px_-20px_rgba(28,25,23,0.14)]"
+    <div className="relative min-h-screen bg-[#faf9f6] text-stone-900 flex flex-col justify-between overflow-hidden selection:bg-emerald-900 selection:text-white">
+      {/* Top Editorial Bar */}
+      <motion.header
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.65, ease: CINEMATIC_EASE }}
+        className="mx-auto w-full max-w-5xl px-6 pt-7 flex items-center justify-between text-xs tracking-[0.18em] uppercase text-stone-400"
       >
-        {/* Minimal Dual-Ring Signal Radar */}
-        <motion.div
-          variants={childVariants}
-          className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center"
-        >
-          <AnimatePresence>
-            {!reconnected && (
-              <>
-                <motion.span
-                  key="ring-1"
-                  aria-hidden="true"
-                  className="absolute inset-1 rounded-full border border-amber-400/55"
-                  initial={{ scale: 0.68, opacity: 0.8 }}
-                  animate={{ scale: 1.48, opacity: 0 }}
-                  exit={{ opacity: 0, scale: 1.2 }}
-                  transition={{
-                    repeat: Infinity,
-                    duration: 2.1,
-                    ease: "easeOut",
-                  }}
-                />
-                <motion.span
-                  key="ring-2"
-                  aria-hidden="true"
-                  className="absolute inset-1 rounded-full border border-stone-300/70"
-                  initial={{ scale: 0.68, opacity: 0.7 }}
-                  animate={{ scale: 1.48, opacity: 0 }}
-                  exit={{ opacity: 0, scale: 1.2 }}
-                  transition={{
-                    repeat: Infinity,
-                    duration: 2.1,
-                    delay: 1.05,
-                    ease: "easeOut",
-                  }}
-                />
-              </>
-            )}
-          </AnimatePresence>
-
-          <motion.div
-            animate={
+        <span className="text-stone-900 font-medium">GEN-Z Realty</span>
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={statusKey}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: CINEMATIC_EASE }}
+            className={`tabular-nums font-medium ${
               reconnected
-                ? { scale: [0.92, 1.08, 1] }
+                ? "text-emerald-800"
                 : checking
-                ? { scale: [1, 0.96, 1] }
-                : { y: [0, -3, 0] }
-            }
-            transition={
-              reconnected
-                ? { duration: 0.4, ease: LUXURY_EASE }
-                : checking
-                ? { repeat: Infinity, duration: 0.9, ease: "easeInOut" }
-                : { repeat: Infinity, duration: 3, ease: "easeInOut" }
-            }
-            className={`relative flex h-14 w-14 items-center justify-center rounded-2xl border transition-colors duration-300 ${
-              reconnected
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-stone-200 bg-stone-50 text-stone-700"
+                ? "text-stone-700"
+                : "text-amber-700"
             }`}
           >
-            <AnimatePresence mode="wait">
-              {reconnected ? (
-                <motion.div
-                  key="online"
-                  initial={{ scale: 0.4, rotate: -15, opacity: 0 }}
-                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                  exit={{ scale: 0.6, opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 340, damping: 18 }}
-                >
-                  <CheckCircle2 className="h-6 w-6 text-emerald-700" />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="offline"
-                  initial={{ scale: 0.85, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.7, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <WifiOff className="h-6 w-6 text-stone-700" />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        </motion.div>
+            {reconnected
+              ? "Signal Restored"
+              : checking
+              ? "Probing Network"
+              : "Signal Lost"}
+          </motion.span>
+        </AnimatePresence>
+      </motion.header>
 
-        {/* Animated Signal Bars */}
-        <motion.div
-          variants={childVariants}
-          className="mb-3 flex items-end justify-center gap-1 h-3"
-          aria-hidden="true"
-        >
-          {[0.45, 0.72, 1].map((heightRatio, idx) => (
-            <motion.span
-              key={idx}
-              className={`w-1 rounded-full transition-colors duration-300 ${
-                reconnected ? "bg-emerald-600" : "bg-amber-500/75"
-              }`}
-              style={{ height: `${heightRatio * 12}px` }}
-              animate={
-                reconnected
-                  ? { scaleY: 1, opacity: 1 }
-                  : checking
-                  ? { scaleY: [0.4, 1, 0.4], opacity: [0.5, 1, 0.5] }
-                  : { opacity: [0.3, 0.85, 0.3] }
-              }
+      {/* Center Minimal Editorial Statement */}
+      <main className="mx-auto w-full max-w-5xl px-6 my-auto py-12">
+        <div className="overflow-hidden">
+          <AnimatePresence mode="wait">
+            <motion.h1
+              key={statusKey}
+              initial={{ y: "100%", opacity: 0 }}
+              animate={{ y: "0%", opacity: 1 }}
+              exit={{ y: "-60%", opacity: 0 }}
+              transition={{ duration: 0.65, ease: CINEMATIC_EASE }}
+              className="text-[clamp(2.5rem,7vw,5.25rem)] font-light tracking-[-0.04em] leading-[0.98] text-stone-900"
+            >
+              {reconnected ? (
+                <>
+                  Back <span className="text-emerald-800">online.</span>
+                </>
+              ) : checking ? (
+                <>
+                  Checking <span className="text-stone-400">signal…</span>
+                </>
+              ) : (
+                <>
+                  Connection <span className="text-stone-400">interrupted.</span>
+                </>
+              )}
+            </motion.h1>
+          </AnimatePresence>
+        </div>
+
+        {/* Precision Sweep Hairline */}
+        <div className="relative my-8 h-px w-full bg-stone-200 overflow-hidden">
+          <motion.div
+            initial={{ scaleX: 0, originX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.9, delay: 0.15, ease: CINEMATIC_EASE }}
+            className="h-full w-full bg-stone-900/20"
+          />
+          {checking && (
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: "200%" }}
               transition={{
-                repeat: reconnected ? 0 : Infinity,
-                duration: checking ? 0.6 : 1.5,
-                delay: idx * 0.16,
+                repeat: Infinity,
+                duration: 1.1,
                 ease: "easeInOut",
               }}
+              className="absolute inset-y-0 left-0 w-1/2 bg-emerald-800"
             />
-          ))}
-        </motion.div>
-
-        {/* Smooth Crossfade Status Copy */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={statusKey}
-            initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
-            transition={{ duration: 0.24, ease: LUXURY_EASE }}
-          >
-            <p
-              className={`text-[11px] font-semibold uppercase tracking-widest mb-1 ${
-                reconnected ? "text-emerald-700" : "text-amber-700"
-              }`}
-            >
-              {reconnected
-                ? "Connected"
-                : checking
-                ? "Checking Signal"
-                : "No Internet"}
-            </p>
-            <h1 className="text-xl font-semibold tracking-tight text-stone-900">
-              {reconnected
-                ? "You're back online"
-                : checking
-                ? "Testing connection..."
-                : "You're offline"}
-            </h1>
-            <p className="mt-1.5 text-sm text-stone-500 leading-relaxed">
-              {reconnected
-                ? "Restoring your view now."
-                : checking
-                ? "Verifying network reachability."
-                : "Check your connection and tap retry."}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Tactile Actions */}
-        <motion.div
-          variants={childVariants}
-          className="mt-6 flex items-center justify-center gap-2.5"
-        >
-          <motion.button
-            type="button"
-            onClick={checkConnection}
-            disabled={checking || reconnected}
-            whileHover={{ y: -1.5 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 420, damping: 24 }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-900 px-4 py-2 text-xs font-medium text-white shadow-xs hover:bg-emerald-800 disabled:opacity-60 cursor-pointer transition-colors"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${checking ? "animate-spin" : ""}`}
-            />
-            {checking ? "Checking..." : reconnected ? "Reconnected" : "Retry"}
-          </motion.button>
-
-          <motion.div
-            whileHover={{ y: -1.5 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 420, damping: 24 }}
-          >
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors"
-            >
-              <Home className="h-3.5 w-3.5" />
-              Home
-            </Link>
-          </motion.div>
-        </motion.div>
-
-        <AnimatePresence>
-          {attemptCount > 0 && !reconnected && !checking && (
-            <motion.p
-              key={`attempt-${attemptCount}`}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="mt-3 text-xs text-amber-700 tabular-nums"
-            >
-              Still offline (attempt #{attemptCount})
-            </motion.p>
           )}
-        </AnimatePresence>
-      </motion.div>
+          {reconnected && (
+            <motion.div
+              initial={{ scaleX: 0, originX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.5, ease: CINEMATIC_EASE }}
+              className="absolute inset-0 bg-emerald-700"
+            />
+          )}
+        </div>
+
+        {/* Asymmetric Action Row */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="md:col-span-7">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={
+                  reconnected
+                    ? "online-sub"
+                    : attemptCount > 0 && !checking
+                    ? `retry-${attemptCount}`
+                    : "default-sub"
+                }
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.28, ease: CINEMATIC_EASE }}
+                className="text-sm text-stone-500 leading-relaxed max-w-md"
+              >
+                {reconnected
+                  ? "Restoring live property listings and your workspace."
+                  : attemptCount > 0 && !checking
+                  ? `Still unreachable (attempt #${attemptCount}). Check your Wi-Fi or mobile data and try again.`
+                  : "You appear to be offline. Reconnect to load live listings and submit enquiries."}
+              </motion.p>
+            </AnimatePresence>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.25, ease: CINEMATIC_EASE }}
+            className="md:col-span-5 flex flex-wrap md:justify-end items-center gap-3"
+          >
+            <motion.button
+              type="button"
+              onClick={checkConnection}
+              disabled={checking || reconnected}
+              whileTap={{ scale: 0.97 }}
+              className="group inline-flex items-center gap-2 rounded-full bg-emerald-900 px-5 py-2.5 text-xs font-semibold tracking-wide text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer transition-colors"
+            >
+              <RotateCw
+                className={`h-3.5 w-3.5 transition-transform duration-500 ${
+                  checking ? "animate-spin" : "group-hover:rotate-90"
+                }`}
+              />
+              {checking ? "Checking" : reconnected ? "Connected" : "Reconnect"}
+            </motion.button>
+
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Link
+                href="/"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-stone-300 px-5 py-2.5 text-xs font-medium tracking-wide text-stone-700 hover:border-stone-900 hover:text-stone-900 transition-colors"
+              >
+                Return Home
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </motion.div>
+          </motion.div>
+        </div>
+      </main>
+
+      <div className="mx-auto w-full max-w-5xl px-6 pb-6 text-[11px] tracking-widest uppercase text-stone-400">
+        Offline Mode
+      </div>
     </div>
   );
 }
@@ -335,10 +256,10 @@ export function OfflineWatcher() {
       {isOffline && (
         <motion.div
           key="offline-overlay"
-          initial={{ opacity: 0, scale: 0.985, filter: "blur(6px)" }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-          exit={{ opacity: 0, scale: 0.985, filter: "blur(6px)" }}
-          transition={{ duration: 0.3, ease: LUXURY_EASE }}
+          initial={{ clipPath: "inset(100% 0% 0% 0%)", opacity: 0.9 }}
+          animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
+          exit={{ clipPath: "inset(0% 0% 100% 0%)", opacity: 0.9 }}
+          transition={{ duration: 0.55, ease: CINEMATIC_EASE }}
           className="fixed inset-0 z-[100] overflow-y-auto"
         >
           <OfflineExperience
