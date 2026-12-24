@@ -257,13 +257,13 @@ export default function VisitsPage() {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-5"
                 >
                   <div className="flex items-start gap-4">
-                    {/* Calendar Date Badge */}
+                    {/* Calendar Date Badge (Day / Month) */}
                     <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50/70 text-emerald-950 tabular-nums">
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
-                        {monthShort}
-                      </span>
                       <span className="text-base font-bold leading-tight">
                         {dayNum}
+                      </span>
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
+                        {monthShort}
                       </span>
                     </div>
 
@@ -282,7 +282,7 @@ export default function VisitsPage() {
                         </span>
                         <span className="text-xs font-medium text-stone-500 flex items-center gap-1 tabular-nums">
                           <Clock className="h-3 w-3 text-stone-400" />{" "}
-                          {v.visitTime}
+                          {formatDate(v.visitDate)} · {v.visitTime}
                         </span>
                       </div>
                       <p className="text-xs font-medium text-emerald-900">

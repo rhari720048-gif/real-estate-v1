@@ -180,10 +180,10 @@ export default function DashboardPage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-700/60 bg-emerald-900/60 px-3 py-1 text-[11px] font-medium text-emerald-200">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 {broker?.businessName} ·{" "}
-                {new Date().toLocaleDateString("en-IN", {
-                  weekday: "short",
-                  day: "numeric",
-                  month: "short",
+                {new Date().toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
                 })}
               </div>
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
