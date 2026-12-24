@@ -11,6 +11,7 @@ import {
   LayoutList,
   Columns3,
   ArrowRight,
+  GripVertical,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
@@ -86,6 +87,8 @@ export default function LeadsPage() {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [draggedId, setDraggedId] = useState<number | null>(null);
+  const [dragOverCol, setDragOverCol] = useState<Lead["status"] | null>(null);
   const [error, setError] = useState("");
 
   const loadData = useCallback(async () => {
@@ -163,17 +166,34 @@ export default function LeadsPage() {
   ) => {
     if (busyId === id) return;
     setBusyId(id);
+    // Optimistic update for snappy drag-and-drop
+    setItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...patch } : item))
+    );
     try {
       await fetch(`/api/leads/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
-      toast("Lead updated");
+      toast(
+        patch.status
+          ? `Moved to ${patch.status.replace("_", " ")}`
+          : "Lead updated"
+      );
       await loadData();
     } finally {
       setBusyId(null);
     }
+  };
+
+  const handleDropOnColumn = (targetStatus: Lead["status"]) => {
+    setDragOverCol(null);
+    if (!draggedId) return;
+    const lead = items.find((i) => i.id === draggedId);
+    setDraggedId(null);
+    if (!lead || lead.status === targetStatus) return;
+    updateLead(lead.id, { status: targetStatus });
   };
 
   const deleteLead = async (id: number) => {
@@ -276,14 +296,30 @@ export default function LeadsPage() {
             ))}
           </div>
         ) : viewMode === "board" ? (
-          /* Kanban Pipeline Board */
+          /* Drag-and-Drop Kanban Pipeline Board */
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {BOARD_COLUMNS.map((col) => {
               const colLeads = items.filter((i) => i.status === col.status);
+              const isOver = dragOverCol === col.status;
               return (
                 <div
                   key={col.status}
-                  className="rounded-xl border border-stone-200/90 bg-stone-50/70 p-3 space-y-2.5"
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (dragOverCol !== col.status) setDragOverCol(col.status);
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverCol === col.status) setDragOverCol(null);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleDropOnColumn(col.status);
+                  }}
+                  className={`rounded-xl border p-3 space-y-2.5 min-h-[240px] transition-colors ${
+                    isOver
+                      ? "border-emerald-500 bg-emerald-50/60 ring-2 ring-emerald-500/20"
+                      : "border-stone-200/90 bg-stone-50/70"
+                  }`}
                 >
                   <div className="flex items-center justify-between px-1 pb-1 border-b border-stone-200/70">
                     <span className="text-xs font-semibold text-stone-800">
@@ -295,22 +331,35 @@ export default function LeadsPage() {
                   </div>
 
                   {colLeads.length === 0 ? (
-                    <p className="py-6 text-center text-[11px] text-stone-400">
-                      No leads
+                    <p className="py-8 text-center text-[11px] text-stone-400">
+                      {isOver ? "Drop here" : "No leads"}
                     </p>
                   ) : (
                     colLeads.map((l) => (
-                      <div
+                      <motion.div
                         key={l.id}
-                        className="rounded-lg border border-stone-200/90 bg-white p-3 shadow-xs space-y-2"
+                        layout
+                        transition={LUXURY_SPRING}
+                        draggable
+                        onDragStart={() => setDraggedId(l.id)}
+                        onDragEnd={() => {
+                          setDraggedId(null);
+                          setDragOverCol(null);
+                        }}
+                        className={`rounded-lg border border-stone-200/90 bg-white p-3 shadow-xs space-y-2 cursor-grab active:cursor-grabbing transition-opacity ${
+                          draggedId === l.id ? "opacity-50 scale-[0.98]" : "hover:border-stone-300"
+                        }`}
                       >
-                        <div>
-                          <p className="text-xs font-semibold text-stone-900 truncate">
-                            {l.customerName}
-                          </p>
-                          <p className="text-[11px] text-stone-500 truncate mt-0.5">
-                            {l.propertyTitle ?? "General Enquiry"}
-                          </p>
+                        <div className="flex items-start justify-between gap-1.5">
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-stone-900 truncate">
+                              {l.customerName}
+                            </p>
+                            <p className="text-[11px] text-stone-500 truncate mt-0.5">
+                              {l.propertyTitle ?? "General Enquiry"}
+                            </p>
+                          </div>
+                          <GripVertical className="h-3.5 w-3.5 text-stone-300 shrink-0 mt-0.5" />
                         </div>
                         <div className="flex items-center justify-between pt-1 border-t border-stone-100">
                           <span className="text-[10px] uppercase font-medium text-stone-400">
@@ -329,7 +378,7 @@ export default function LeadsPage() {
                             </button>
                           )}
                         </div>
-                      </div>
+                      </motion.div>
                     ))
                   )}
                 </div>

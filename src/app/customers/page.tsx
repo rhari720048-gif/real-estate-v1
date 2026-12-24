@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Users,
   Plus,
@@ -12,6 +13,7 @@ import {
   Pencil,
   Trash2,
   CalendarCheck2,
+  Home,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
@@ -202,9 +204,11 @@ export default function CustomersPage() {
     setMatchCustomer(c);
     setMatchOpen(true);
     setMatchLoading(true);
-    const res = await fetch(`/api/matching?customerId=${c.id}`, {
-      cache: "no-store",
-    });
+    setMatches([]);
+    const [res] = await Promise.all([
+      fetch(`/api/matching?customerId=${c.id}`, { cache: "no-store" }),
+      new Promise((resolve) => setTimeout(resolve, 950)),
+    ]);
     if (res.ok) {
       const d = await res.json();
       setMatches(d.matches);
@@ -495,65 +499,117 @@ export default function CustomersPage() {
           title={t.customers.matchingTitle}
           subtitle={matchCustomer?.name}
         >
-          {matchLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
-                <SkeletonBlock key={i} className="h-24" />
-              ))}
-            </div>
-          ) : matches.length === 0 ? (
-            <p className="rounded-xl bg-stone-50 p-6 text-center text-xs text-stone-500">
-              {t.customers.noMatches}
-            </p>
-          ) : (
-            <div className="space-y-3">
-              <p className="rounded-lg border border-stone-200/80 bg-stone-50 px-3 py-2 text-[11px] text-stone-500">
-                Scored by transaction type, budget fit, preferred location, and property type.
-              </p>
-              {matches.map((m) => (
-                <div
-                  key={m.property.id}
-                  className="rounded-xl border border-stone-200 bg-white p-4"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h4 className="text-sm font-medium text-stone-900">
-                        {m.property.title}
-                      </h4>
-                      <p className="text-xs text-stone-500 mt-0.5 tabular-nums">
-                        {m.property.location} ·{" "}
-                        <span className="font-semibold text-stone-900">
-                          {formatCompactINR(m.property.price)}
-                        </span>
-                      </p>
-                    </div>
-                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 tabular-nums">
-                      {m.matchScore}% Match
-                    </span>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {m.matchReasons.map((r) => (
-                        <span
-                          key={r}
-                          className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600"
-                        >
-                          ✓ {r}
-                        </span>
-                      ))}
-                    </div>
-                    <Link
-                      href={`/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${m.property.id}`}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-900 hover:underline"
-                    >
-                      <CalendarCheck2 className="h-3 w-3" />
-                      Schedule Visit
-                    </Link>
+          <AnimatePresence mode="wait">
+            {matchLoading ? (
+              <motion.div
+                key="matching-loader"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+                className="flex flex-col items-center justify-center py-14 text-center space-y-5"
+              >
+                <div className="relative flex h-20 w-20 items-center justify-center">
+                  <motion.span
+                    animate={{ scale: [0.85, 1.35, 0.85], opacity: [0.45, 0.08, 0.45] }}
+                    transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+                    className="absolute inset-0 rounded-full bg-emerald-500/25"
+                  />
+                  <motion.span
+                    animate={{ scale: [0.95, 1.2, 0.95], opacity: [0.6, 0.15, 0.6] }}
+                    transition={{ repeat: Infinity, duration: 1.8, delay: 0.3, ease: "easeInOut" }}
+                    className="absolute inset-2 rounded-full bg-emerald-600/25"
+                  />
+                  <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-900 text-white shadow-md">
+                    <Home className="h-5 w-5" />
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
+
+                <div className="space-y-1.5">
+                  <p className="text-sm font-semibold text-stone-900">
+                    Finding your best matches...
+                  </p>
+                  <p className="text-xs text-stone-500">
+                    Checking budget fit, preferred location &amp; property type
+                  </p>
+                </div>
+
+                <div className="w-48 h-1.5 overflow-hidden rounded-full bg-stone-100">
+                  <motion.div
+                    initial={{ x: "-100%" }}
+                    animate={{ x: "100%" }}
+                    transition={{ repeat: Infinity, duration: 1.1, ease: "easeInOut" }}
+                    className="h-full w-1/2 rounded-full bg-emerald-800"
+                  />
+                </div>
+              </motion.div>
+            ) : matches.length === 0 ? (
+              <motion.p
+                key="no-matches"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="rounded-xl bg-stone-50 p-6 text-center text-xs text-stone-500"
+              >
+                {t.customers.noMatches}
+              </motion.p>
+            ) : (
+              <motion.div
+                key="match-results"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="space-y-3"
+              >
+                <p className="rounded-lg border border-stone-200/80 bg-stone-50 px-3 py-2 text-[11px] text-stone-500">
+                  Scored by transaction type, budget fit, preferred location, and property type.
+                </p>
+                {matches.map((m, idx) => (
+                  <motion.div
+                    key={m.property.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22, delay: idx * 0.06 }}
+                    className="rounded-xl border border-stone-200 bg-white p-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-sm font-medium text-stone-900">
+                          {m.property.title}
+                        </h4>
+                        <p className="text-xs text-stone-500 mt-0.5 tabular-nums">
+                          {m.property.location} ·{" "}
+                          <span className="font-semibold text-stone-900">
+                            {formatCompactINR(m.property.price)}
+                          </span>
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 tabular-nums">
+                        {m.matchScore}% Match
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {m.matchReasons.map((r) => (
+                          <span
+                            key={r}
+                            className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600"
+                          >
+                            ✓ {r}
+                          </span>
+                        ))}
+                      </div>
+                      <Link
+                        href={`/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${m.property.id}`}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-900 hover:underline"
+                      >
+                        <CalendarCheck2 className="h-3 w-3" />
+                        Schedule Visit
+                      </Link>
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </DrawerShell>
       </PageWrapper>
     </AppShell>
