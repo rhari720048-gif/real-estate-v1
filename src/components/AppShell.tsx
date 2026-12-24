@@ -66,6 +66,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row bg-[#faf9f6]">
+      {/* Global Route-Transition Progress Hairline */}
+      <motion.div
+        key={pathname}
+        initial={{ scaleX: 0, opacity: 1, originX: 0 }}
+        animate={{ scaleX: 1, opacity: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-0 left-0 right-0 h-[2px] bg-emerald-700 z-[70] pointer-events-none"
+      />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 border-r border-stone-200/80 bg-white px-3 py-5 z-30">
         <div className="flex items-center gap-2.5 px-2.5 mb-4">

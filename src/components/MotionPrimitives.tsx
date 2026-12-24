@@ -1,7 +1,8 @@
 "use client";
 
 import { MotionConfig, motion, AnimatePresence } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 export const LUXURY_SPRING = {
@@ -26,9 +27,9 @@ export function MotionRoot({ children }: { children: ReactNode }) {
 export function PageWrapper({ children }: { children: ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: SMOOTH_EASE }}
       className="space-y-6"
     >
       {children}
@@ -122,24 +123,39 @@ export function ModalShell({
   children: ReactNode;
   maxWidth?: string;
 }) {
-  return (
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  const content = (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-emerald-950/45 backdrop-blur-[5px]"
+            className="fixed inset-0 bg-stone-950/45 backdrop-blur-[4px]"
           />
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={LUXURY_SPRING}
-            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl`}
+            className={`relative z-10 w-full ${maxWidth} max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl`}
           >
             <div className="mb-5 flex items-center justify-between border-b border-stone-100 pb-3.5">
               <h3 className="text-base font-semibold text-stone-900">
@@ -160,6 +176,9 @@ export function ModalShell({
       )}
     </AnimatePresence>
   );
+
+  if (!mounted) return null;
+  return createPortal(content, document.body);
 }
 
 export function DrawerShell({
@@ -175,17 +194,32 @@ export function DrawerShell({
   subtitle?: string;
   children: ReactNode;
 }) {
-  return (
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  const content = (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div className="fixed inset-0 z-[80] flex justify-end">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-emerald-950/35 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-stone-950/35 backdrop-blur-[3px]"
           />
           <motion.div
             initial={{ x: "100%" }}
@@ -220,6 +254,9 @@ export function DrawerShell({
       )}
     </AnimatePresence>
   );
+
+  if (!mounted) return null;
+  return createPortal(content, document.body);
 }
 
 export function SkeletonBlock({ className = "h-24" }: { className?: string }) {

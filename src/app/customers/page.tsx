@@ -13,7 +13,6 @@ import {
   Pencil,
   Trash2,
   CalendarCheck2,
-  Home,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
@@ -78,10 +77,11 @@ export default function CustomersPage() {
   const [matchCustomer, setMatchCustomer] = useState<Customer | null>(null);
   const [matches, setMatches] = useState<MatchItem[]>([]);
   const [matchLoading, setMatchLoading] = useState(false);
-  const [matchPhase, setMatchPhase] = useState(0);
-  const [navigatingVisit, setNavigatingVisit] = useState<{
-    propertyTitle: string;
-  } | null>(null);
+  const [quickVisitPropId, setQuickVisitPropId] = useState<number | null>(null);
+  const [quickDate, setQuickDate] = useState("");
+  const [quickTime, setQuickTime] = useState("10:30");
+  const [quickSaving, setQuickSaving] = useState(false);
+  const [scheduledPropIds, setScheduledPropIds] = useState<number[]>([]);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -111,17 +111,7 @@ export default function CustomersPage() {
 
   useEffect(() => {
     const timer = setTimeout(loadCustomers, 200);
-    const goToScheduleVisit = (propertyId: number, propertyTitle: string) => {
-    setNavigatingVisit({ propertyTitle });
-    setMatchOpen(false);
-    setTimeout(() => {
-      router.push(
-        `/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${propertyId}`
-      );
-    }, 360);
-  };
-
-  return () => clearTimeout(timer);
+    return () => clearTimeout(timer);
   }, [loadCustomers]);
 
   useEffect(() => {
@@ -220,36 +210,58 @@ export default function CustomersPage() {
     setMatchCustomer(c);
     setMatchOpen(true);
     setMatchLoading(true);
-    setMatchPhase(0);
     setMatches([]);
-
-    const t1 = setTimeout(() => setMatchPhase(1), 420);
-    const t2 = setTimeout(() => setMatchPhase(2), 860);
+    setQuickVisitPropId(null);
+    setScheduledPropIds([]);
+    setQuickDate(new Date().toISOString().split("T")[0]);
 
     try {
       const [res] = await Promise.all([
         fetch(`/api/matching?customerId=${c.id}`, { cache: "no-store" }),
-        new Promise((resolve) => setTimeout(resolve, 1320)),
+        new Promise((resolve) => setTimeout(resolve, 350)),
       ]);
       if (res.ok) {
         const d = await res.json();
         setMatches(d.matches);
       }
     } finally {
-      clearTimeout(t1);
-      clearTimeout(t2);
       setMatchLoading(false);
     }
   };
 
-  const goToScheduleVisit = (propertyId: number, propertyTitle: string) => {
-    setNavigatingVisit({ propertyTitle });
+  const submitQuickVisit = async (propertyId: number) => {
+    if (!matchCustomer || quickSaving || !quickDate) return;
+    setQuickSaving(true);
+    try {
+      const res = await fetch("/api/visits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerId: matchCustomer.id,
+          propertyId,
+          visitDate: quickDate,
+          visitTime: quickTime,
+          notes: "Scheduled from Smart Property Match",
+        }),
+      });
+      if (!res.ok) {
+        const d = await res.json();
+        toast(d.error ?? "Could not schedule visit", "error");
+        return;
+      }
+      setScheduledPropIds((prev) => [...prev, propertyId]);
+      setQuickVisitPropId(null);
+      toast("Site visit scheduled!");
+    } finally {
+      setQuickSaving(false);
+    }
+  };
+
+  const goToScheduleVisit = (propertyId: number) => {
     setMatchOpen(false);
-    setTimeout(() => {
-      router.push(
-        `/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${propertyId}`
-      );
-    }, 360);
+    router.push(
+      `/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${propertyId}`
+    );
   };
 
   return (
@@ -539,92 +551,26 @@ export default function CustomersPage() {
             {matchLoading ? (
               <motion.div
                 key="matching-loader"
-                initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.98, filter: "blur(4px)" }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className="relative overflow-hidden rounded-2xl bg-[#0c1411] p-7 text-white shadow-xl"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="space-y-3"
               >
-                {/* Architectural Radar & Sweep */}
-                <div className="relative mx-auto mb-6 flex h-32 w-32 items-center justify-center">
-                  {/* Outer Precision Rings */}
-                  <div className="absolute inset-0 rounded-full border border-emerald-500/20" />
-                  <div className="absolute inset-4 rounded-full border border-emerald-400/25 border-dashed" />
-                  <div className="absolute inset-9 rounded-full border border-emerald-300/30" />
-
-                  {/* Rotating Conic Radar Beam */}
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ repeat: Infinity, duration: 2.2, ease: "linear" }}
-                    className="absolute inset-0 rounded-full"
-                    style={{
-                      background:
-                        "conic-gradient(from 0deg, rgba(16,185,129,0.38) 0deg, rgba(16,185,129,0.08) 55deg, transparent 110deg)",
-                    }}
-                  />
-
-                  {/* Expanding Pulse */}
-                  <motion.span
-                    animate={{ scale: [0.45, 1.05], opacity: [0.7, 0] }}
-                    transition={{ repeat: Infinity, duration: 1.6, ease: "easeOut" }}
-                    className="absolute inset-0 rounded-full border border-emerald-400/60"
-                  />
-
-                  {/* Center Home Emblem */}
-                  <motion.div
-                    animate={{ scale: [1, 1.06, 1] }}
-                    transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-                    className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-950/90 text-emerald-300 shadow-lg"
-                  >
-                    <Home className="h-5 w-5" />
-                  </motion.div>
-                </div>
-
-                {/* Masked Step Ticker */}
-                <div className="text-center space-y-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-400">
-                    Smart Property Engine
-                  </p>
-                  <div className="h-6 overflow-hidden">
-                    <AnimatePresence mode="wait">
-                      <motion.p
-                        key={matchPhase}
-                        initial={{ y: "100%", opacity: 0 }}
-                        animate={{ y: "0%", opacity: 1 }}
-                        exit={{ y: "-80%", opacity: 0 }}
-                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                        className="text-sm font-medium text-white"
-                      >
-                        {matchPhase === 0
-                          ? "01 · Analyzing budget & transaction fit"
-                          : matchPhase === 1
-                          ? "02 · Scanning preferred micro-locations"
-                          : "03 · Ranking your highest-fit homes"}
-                      </motion.p>
-                    </AnimatePresence>
-                  </div>
-                  <p className="text-xs text-stone-400">
-                    Curating listings for {matchCustomer?.name}
-                  </p>
-                </div>
-
-                {/* Bottom Precision Sweep Line */}
-                <div className="mt-6 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
-                  <motion.div
-                    initial={{ x: "-100%" }}
-                    animate={{ x: "200%" }}
-                    transition={{ repeat: Infinity, duration: 1.15, ease: "easeInOut" }}
-                    className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-emerald-400 to-transparent"
-                  />
-                </div>
+                <p className="text-xs font-medium text-stone-500">
+                  Scoring properties for {matchCustomer?.name}...
+                </p>
+                <SkeletonBlock className="h-28" />
+                <SkeletonBlock className="h-28" />
+                <SkeletonBlock className="h-28" />
               </motion.div>
             ) : matches.length === 0 ? (
               <motion.div
                 key="no-matches"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="rounded-2xl border border-stone-200 bg-stone-50 p-8 text-center space-y-1.5"
+                transition={{ duration: 0.24 }}
+                className="rounded-xl border border-stone-200 bg-stone-50 p-6 text-center space-y-1.5"
               >
                 <p className="text-sm font-medium text-stone-800">
                   {t.customers.noMatches}
@@ -638,65 +584,42 @@ export default function CustomersPage() {
                 key="match-results"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.25 }}
+                transition={{ duration: 0.2 }}
                 className="space-y-3"
               >
-                {/* Curated Summary Header */}
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex items-center justify-between rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2.5"
-                >
-                  <span className="text-xs font-medium text-emerald-950">
-                    {matches.length} Curated Match{matches.length > 1 ? "es" : ""} Found
+                <div className="flex items-center justify-between rounded-xl border border-stone-200/80 bg-stone-50 px-3.5 py-2.5 text-xs">
+                  <span className="font-medium text-stone-700">
+                    {matches.length} Match{matches.length > 1 ? "es" : ""} Ranked
                   </span>
-                  <span className="text-[11px] font-semibold text-emerald-800 tabular-nums">
-                    Top Fit · {matches[0]?.matchScore}%
+                  <span className="font-semibold text-emerald-800 tabular-nums">
+                    Best Fit · {matches[0]?.matchScore}%
                   </span>
-                </motion.div>
+                </div>
 
                 {matches.map((m, idx) => {
                   const isTop = idx === 0;
-                  const radius = 17;
-                  const circumference = 2 * Math.PI * radius;
-                  const strokeOffset =
-                    circumference - (m.matchScore / 100) * circumference;
+                  const isQuickOpen = quickVisitPropId === m.property.id;
+                  const isScheduled = scheduledPropIds.includes(m.property.id);
 
-                  const goToScheduleVisit = (propertyId: number, propertyTitle: string) => {
-    setNavigatingVisit({ propertyTitle });
-    setMatchOpen(false);
-    setTimeout(() => {
-      router.push(
-        `/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${propertyId}`
-      );
-    }, 360);
-  };
-
-  return (
+                  return (
                     <motion.div
                       key={m.property.id}
-                      initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
-                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                      whileHover={{ y: -2 }}
+                      layout
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
                       transition={{
-                        duration: 0.38,
-                        delay: idx * 0.08,
+                        duration: 0.26,
+                        delay: idx * 0.05,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      className={`group rounded-2xl border p-4 transition-shadow ${
+                      className={`rounded-xl border p-4 transition-colors ${
                         isTop
-                          ? "border-emerald-300/90 bg-white shadow-[0_12px_30px_-12px_rgba(6,78,59,0.18)]"
-                          : "border-stone-200 bg-white hover:shadow-sm"
+                          ? "border-emerald-300 bg-white shadow-sm"
+                          : "border-stone-200 bg-white"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          {isTop && (
-                            <span className="mb-1 inline-block rounded-md bg-emerald-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-                              Best Match
-                            </span>
-                          )}
                           <h4 className="text-sm font-semibold text-stone-900 truncate">
                             {m.property.title}
                           </h4>
@@ -707,66 +630,112 @@ export default function CustomersPage() {
                             </span>
                           </p>
                         </div>
-
-                        {/* Animated Circular Match Score Ring */}
-                        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
-                          <svg className="h-11 w-11 -rotate-90" viewBox="0 0 42 42">
-                            <circle
-                              cx="21"
-                              cy="21"
-                              r={radius}
-                              fill="none"
-                              stroke="#e7e5e4"
-                              strokeWidth="3"
-                            />
-                            <motion.circle
-                              cx="21"
-                              cy="21"
-                              r={radius}
-                              fill="none"
-                              stroke={isTop ? "#065f46" : "#10b981"}
-                              strokeWidth="3"
-                              strokeLinecap="round"
-                              strokeDasharray={circumference}
-                              initial={{ strokeDashoffset: circumference }}
-                              animate={{ strokeDashoffset: strokeOffset }}
-                              transition={{
-                                duration: 0.85,
-                                delay: 0.15 + idx * 0.08,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                            />
-                          </svg>
-                          <span className="absolute text-[10px] font-bold text-stone-900 tabular-nums">
-                            {m.matchScore}%
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-stone-100">
-                        <div className="flex flex-wrap gap-1.5">
-                          {m.matchReasons.map((r) => (
-                            <span
-                              key={r}
-                              className="rounded-md border border-stone-200/90 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600"
-                            >
-                              ✓ {r}
-                            </span>
-                          ))}
-                        </div>
-                        <motion.button
-                          type="button"
-                          whileHover={{ x: 2 }}
-                          whileTap={{ scale: 0.96 }}
-                          onClick={() =>
-                            goToScheduleVisit(m.property.id, m.property.title)
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900/5 px-2.5 py-1 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-900 hover:text-white cursor-pointer transition-colors"
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                            isTop
+                              ? "bg-emerald-900 text-white"
+                              : "border border-emerald-200 bg-emerald-50 text-emerald-800"
+                          }`}
                         >
-                          <CalendarCheck2 className="h-3.5 w-3.5" />
-                          Schedule Visit →
-                        </motion.button>
+                          {m.matchScore}% Match
+                        </span>
                       </div>
+
+                      {/* Animated Horizontal Fit Bar */}
+                      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
+                        <motion.div
+                          initial={{ scaleX: 0, originX: 0 }}
+                          animate={{ scaleX: m.matchScore / 100 }}
+                          transition={{
+                            duration: 0.55,
+                            delay: 0.1 + idx * 0.05,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className={`h-full w-full rounded-full ${
+                            isTop ? "bg-emerald-900" : "bg-emerald-600"
+                          }`}
+                        />
+                      </div>
+
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {m.matchReasons.map((r) => (
+                          <span
+                            key={r}
+                            className="rounded-md border border-stone-200/90 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600"
+                          >
+                            ✓ {r}
+                          </span>
+                        ))}
+                      </div>
+
+                      {/* Interactive Workflow Actions */}
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-stone-100">
+                        {isScheduled ? (
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+                            ✓ Visit Scheduled
+                          </span>
+                        ) : (
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() =>
+                              setQuickVisitPropId(isQuickOpen ? null : m.property.id)
+                            }
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
+                              isQuickOpen
+                                ? "bg-stone-200 text-stone-800"
+                                : "bg-emerald-900 text-white hover:bg-emerald-800"
+                            }`}
+                          >
+                            <CalendarCheck2 className="h-3.5 w-3.5" />
+                            {isQuickOpen ? "Close" : "Quick Schedule"}
+                          </motion.button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => goToScheduleVisit(m.property.id)}
+                          className="text-[11px] font-medium text-stone-600 hover:text-emerald-900 cursor-pointer transition-colors"
+                        >
+                          Open in Visits →
+                        </button>
+                      </div>
+
+                      {/* Inline Quick Schedule Drawer */}
+                      <AnimatePresence>
+                        {isQuickOpen && !isScheduled && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-stone-200 bg-stone-50 p-2.5">
+                              <input
+                                type="date"
+                                value={quickDate}
+                                onChange={(e) => setQuickDate(e.target.value)}
+                                className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-900 outline-none focus:border-emerald-800"
+                              />
+                              <input
+                                type="time"
+                                value={quickTime}
+                                onChange={(e) => setQuickTime(e.target.value)}
+                                className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-900 outline-none focus:border-emerald-800"
+                              />
+                              <button
+                                type="button"
+                                disabled={quickSaving || !quickDate}
+                                onClick={() => submitQuickVisit(m.property.id)}
+                                className="col-span-2 rounded-lg bg-emerald-900 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer transition-colors"
+                              >
+                                {quickSaving ? "Scheduling..." : "Confirm Site Visit"}
+                              </button>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </motion.div>
                   );
                 })}
@@ -774,45 +743,6 @@ export default function CustomersPage() {
             )}
           </AnimatePresence>
         </DrawerShell>
-
-        {/* Cinematic Page Handoff Curtain to /visits */}
-        <AnimatePresence>
-          {navigatingVisit && (
-            <motion.div
-              key="visit-handoff"
-              initial={{ clipPath: "inset(100% 0% 0% 0%)", opacity: 0.95 }}
-              animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#0c1411] px-6 text-center text-white"
-            >
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.08, duration: 0.25 }}
-                className="text-[11px] font-semibold uppercase tracking-[0.22em] text-emerald-400"
-              >
-                Preparing Site Visit
-              </motion.p>
-              <motion.h3
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.14, duration: 0.28 }}
-                className="mt-2 text-xl sm:text-2xl font-light tracking-tight text-white max-w-md truncate"
-              >
-                {navigatingVisit.propertyTitle}
-              </motion.h3>
-              <div className="mt-5 h-[2px] w-48 overflow-hidden rounded-full bg-white/10">
-                <motion.div
-                  initial={{ scaleX: 0, originX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-full w-full bg-emerald-400"
-                />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </PageWrapper>
     </AppShell>
   );
