@@ -4,7 +4,6 @@ import { db } from "@/db";
 import { brokers } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { registerSchema } from "@/lib/validation";
-import { setSessionCookie, signSessionToken } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp, jsonError } from "@/lib/api-utils";
 import { logAudit } from "@/lib/audit";
@@ -58,12 +57,6 @@ export async function POST(req: NextRequest) {
         enquiryIntakeEnabled: brokers.enquiryIntakeEnabled,
       });
 
-    const token = await signSessionToken({
-      brokerId: created.id,
-      email: created.email,
-    });
-    await setSessionCookie(token);
-
     await logAudit({
       brokerId: created.id,
       action: "REGISTER",
@@ -73,7 +66,15 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ broker: created }, { status: 201 });
-  } catch {
+  } catch (err) {
+    console.error("[auth/register] error:", err);
+    const msg = err instanceof Error ? err.message : "";
+    if (msg.includes("DATABASE_URL")) {
+      return jsonError("Server database is not configured (DATABASE_URL).", 500);
+    }
+    if (msg.includes("JWT_SECRET")) {
+      return jsonError("Server auth secret is not configured (JWT_SECRET >= 32 chars).", 500);
+    }
     return jsonError("Failed to create account.", 500);
   }
 }

@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [businessName, setBusinessName] = useState("GEN-Z Realty");
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const router = useRouter();
@@ -51,6 +52,16 @@ export default function LoginPage() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Authentication failed");
+        setNotice("");
+        setSubmitting(false);
+        return;
+      }
+
+      if (mode === "register") {
+        setMode("login");
+        setPassword("");
+        setError("");
+        setNotice("Account created in database! Please sign in with your password.");
         setSubmitting(false);
         return;
       }
@@ -256,7 +267,13 @@ export default function LoginPage() {
                   </div>
                 </div>
 
-                {error && (
+                {notice && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+                {notice}
+              </div>
+            )}
+
+            {error && (
                   <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600 border border-red-200">
                     {error}
                   </p>
