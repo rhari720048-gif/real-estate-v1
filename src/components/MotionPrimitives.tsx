@@ -53,9 +53,9 @@ export function SpringCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, delay, ease: SMOOTH_EASE }}
       onClick={onClick}
-      className={`rounded-xl border border-neutral-200/90 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors ${
+      className={`rounded-xl border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors ${
         onClick
-          ? "cursor-pointer hover:border-neutral-300 hover:bg-neutral-50/40"
+          ? "cursor-pointer hover:border-stone-300 hover:bg-stone-50/40"
           : ""
       } ${className}`}
     >
@@ -81,11 +81,11 @@ export function TactileButton({
 }) {
   const styles = {
     primary:
-      "bg-neutral-900 text-white hover:bg-neutral-800 shadow-[0_1px_2px_rgba(0,0,0,0.08)]",
+      "bg-emerald-900 text-white hover:bg-emerald-800 shadow-[0_1px_2px_rgba(6,78,59,0.18)]",
     secondary:
-      "bg-white text-neutral-700 border border-neutral-200 hover:bg-neutral-50 hover:text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
+      "bg-white text-stone-700 border border-stone-200 hover:bg-stone-50 hover:text-stone-900 shadow-[0_1px_2px_rgba(28,25,23,0.04)]",
     ghost:
-      "bg-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
+      "bg-transparent text-stone-600 hover:bg-stone-100 hover:text-stone-900",
     danger: "bg-red-600 text-white hover:bg-red-700",
   };
 

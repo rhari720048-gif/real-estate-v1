@@ -171,6 +171,22 @@ export default function PropertiesPage() {
     }
   };
 
+  const handleStatusChange = async (id: number, newStatus: Property["status"]) => {
+    if (busyId === id) return;
+    setBusyId(id);
+    try {
+      await fetch(`/api/properties/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      toast(`Property marked ${newStatus}`);
+      await loadProperties();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const handleDelete = async (id: number) => {
     if (busyId === id) return;
     if (!window.confirm(t.properties.deleteConfirm)) return;
@@ -271,13 +287,13 @@ export default function PropertiesPage() {
               <SpringCard
                 key={p.id}
                 delay={idx * 0.03}
-                className="overflow-hidden flex flex-col"
+                className="group overflow-hidden flex flex-col"
               >
-                <div className="relative h-44 w-full bg-neutral-100">
+                <div className="relative h-44 w-full bg-stone-100 overflow-hidden">
                   <img
                     src={p.photos?.[0] || DEFAULT_PHOTO}
                     alt={p.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                   />
                   <div className="absolute top-3 left-3 flex gap-1.5">
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-medium capitalize text-neutral-800 shadow-xs">
@@ -327,21 +343,37 @@ export default function PropertiesPage() {
                     )}
                   </div>
 
-                  <div className="mt-auto pt-4 flex items-center justify-between border-t border-neutral-100">
+                  <div className="mt-auto pt-4 flex items-center justify-between border-t border-stone-100 gap-2">
                     <button
                       type="button"
                       onClick={() => setViewing(p)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 hover:text-neutral-900 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900 hover:underline cursor-pointer"
                     >
-                      <Eye className="h-3.5 w-3.5 text-neutral-400" />
+                      <Eye className="h-3.5 w-3.5" />
                       {t.common.viewDetails}
                     </button>
                     <div className="flex items-center gap-1">
+                      <select
+                        disabled={busyId === p.id}
+                        value={p.status}
+                        onChange={(e) =>
+                          handleStatusChange(
+                            p.id,
+                            e.target.value as Property["status"]
+                          )
+                        }
+                        aria-label="Quick status change"
+                        className="rounded-md border border-stone-200 bg-stone-50 px-1.5 py-1 text-[11px] font-medium text-stone-700 outline-none focus:border-emerald-800 disabled:opacity-50"
+                      >
+                        <option value="available">Available</option>
+                        <option value="sold">Sold</option>
+                        <option value="rented">Rented</option>
+                      </select>
                       <button
                         type="button"
                         onClick={() => openEdit(p)}
                         aria-label="Edit property"
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 hover:text-stone-900 cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -350,7 +382,7 @@ export default function PropertiesPage() {
                         disabled={busyId === p.id}
                         onClick={() => handleDelete(p.id)}
                         aria-label="Delete property"
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

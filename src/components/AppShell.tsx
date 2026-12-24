@@ -65,11 +65,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mobileSecondary = navItems.slice(4);
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row bg-[#f8f9fb]">
+    <div className="flex min-h-screen flex-col lg:flex-row bg-[#faf9f6]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 border-r border-neutral-200/80 bg-white px-3 py-5 z-30">
+      <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 border-r border-stone-200/80 bg-white px-3 py-5 z-30">
         <div className="flex items-center gap-2.5 px-2.5 mb-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white font-bold text-xs tracking-tight">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900 text-white font-bold text-xs tracking-tight">
             GZ
           </div>
           <div className="min-w-0">
@@ -106,20 +106,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
                   active
-                    ? "text-neutral-900"
-                    : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/70"
+                    ? "text-emerald-950"
+                    : "text-stone-600 hover:text-stone-900 hover:bg-stone-100/70"
                 }`}
               >
                 {active && (
                   <motion.div
                     layoutId="sidebarActive"
                     transition={LUXURY_SPRING}
-                    className="absolute inset-0 rounded-lg bg-neutral-100 -z-10"
+                    className="absolute inset-0 rounded-lg bg-emerald-50/90 border border-emerald-200/70 -z-10"
                   />
                 )}
                 <Icon
                   className={`h-4 w-4 ${
-                    active ? "text-neutral-900" : "text-neutral-400"
+                    active ? "text-emerald-800" : "text-stone-400"
                   }`}
                 />
                 <span>{item.label}</span>

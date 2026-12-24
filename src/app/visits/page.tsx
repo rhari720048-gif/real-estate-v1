@@ -52,6 +52,7 @@ export default function VisitsPage() {
   const [customers, setCustomers] = useState<OptionItem[]>([]);
   const [properties, setProperties] = useState<OptionItem[]>([]);
   const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
+  const [dateFilter, setDateFilter] = useState<"all" | "today" | "tomorrow" | "week">("all");
   const [loading, setLoading] = useState(true);
 
   const [formOpen, setFormOpen] = useState(false);
@@ -129,9 +130,18 @@ export default function VisitsPage() {
     }
   };
 
-  const filtered = visits.filter((v) =>
-    tab === "upcoming" ? v.status === "scheduled" : v.status !== "scheduled"
-  );
+  const todayStr = new Date().toISOString().split("T")[0];
+  const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+  const weekStr = new Date(Date.now() + 7 * 86400000).toISOString().split("T")[0];
+
+  const filtered = visits.filter((v) => {
+    if (tab === "completed") return v.status !== "scheduled";
+    if (v.status !== "scheduled") return false;
+    if (dateFilter === "today") return v.visitDate === todayStr;
+    if (dateFilter === "tomorrow") return v.visitDate === tomorrowStr;
+    if (dateFilter === "week") return v.visitDate >= todayStr && v.visitDate <= weekStr;
+    return true;
+  });
 
   const statusDot = (s: Visit["status"]) => {
     if (s === "completed") return "bg-emerald-500";
@@ -158,21 +168,49 @@ export default function VisitsPage() {
           }
         />
 
-        <div className="flex gap-1.5">
-          {(["upcoming", "completed"] as const).map((tb) => (
-            <button
-              key={tb}
-              type="button"
-              onClick={() => setTab(tb)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
-                tab === tb
-                  ? "bg-neutral-900 text-white"
-                  : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
-              }`}
-            >
-              {tb === "upcoming" ? t.visits.upcoming : t.visits.completed}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex gap-1.5">
+            {(["upcoming", "completed"] as const).map((tb) => (
+              <button
+                key={tb}
+                type="button"
+                onClick={() => setTab(tb)}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                  tab === tb
+                    ? "bg-emerald-900 text-white"
+                    : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+                }`}
+              >
+                {tb === "upcoming" ? t.visits.upcoming : t.visits.completed}
+              </button>
+            ))}
+          </div>
+
+          {tab === "upcoming" && (
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: "all", label: "All Upcoming" },
+                  { id: "today", label: "Today" },
+                  { id: "tomorrow", label: "Tomorrow" },
+                  { id: "week", label: "This Week" },
+                ] as const
+              ).map((df) => (
+                <button
+                  key={df.id}
+                  type="button"
+                  onClick={() => setDateFilter(df.id)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                    dateFilter === df.id
+                      ? "bg-emerald-50 text-emerald-900 border border-emerald-200"
+                      : "bg-white border border-stone-200 text-stone-600 hover:bg-stone-50"
+                  }`}
+                >
+                  {df.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {loading ? (

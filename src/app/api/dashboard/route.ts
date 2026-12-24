@@ -6,6 +6,7 @@ import {
   siteVisits,
   customers,
   notifications,
+  deals,
 } from "@/db/schema";
 import { and, desc, eq, gte, lte, ne } from "drizzle-orm";
 import { requireAuth } from "@/lib/api-utils";
@@ -21,6 +22,7 @@ export async function GET() {
     allLeads,
     upcomingVisitsList,
     recentNotifications,
+    allDeals,
   ] = await Promise.all([
     db
       .select({ id: properties.id })
@@ -85,7 +87,31 @@ export async function GET() {
       )
       .orderBy(desc(notifications.createdAt))
       .limit(5),
+    db
+      .select({
+        receivedAmount: deals.receivedAmount,
+        pendingAmount: deals.pendingAmount,
+      })
+      .from(deals)
+      .where(eq(deals.brokerId, broker!.id)),
   ]);
+
+  const pipeline = {
+    new: allLeads.filter((l) => l.status === "new").length,
+    contacted: allLeads.filter((l) => l.status === "contacted").length,
+    interested: allLeads.filter((l) => l.status === "interested").length,
+    visit_scheduled: allLeads.filter((l) => l.status === "visit_scheduled").length,
+    closed: allLeads.filter((l) => l.status === "closed").length,
+  };
+
+  const commission = allDeals.reduce(
+    (acc, d) => ({
+      received: acc.received + Number(d.receivedAmount),
+      pending: acc.pending + Number(d.pendingAmount),
+      totalDeals: acc.totalDeals + 1,
+    }),
+    { received: 0, pending: 0, totalDeals: 0 }
+  );
 
   const newEnquiriesCount = allLeads.filter((l) => l.status === "new").length;
   const followupsDue = allLeads.filter(
@@ -103,6 +129,8 @@ export async function GET() {
       followupsToday: followupsDue.length,
       upcomingVisits: upcomingVisitsList.length,
     },
+    pipeline,
+    commission,
     followupsDue: followupsDue.map((f) => ({
       ...f,
       isOverdue: f.nextFollowupDate! < today,
