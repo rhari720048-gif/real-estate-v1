@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useScroll } from "motion/react";
 import {
   Search,
   MapPin,
@@ -18,6 +18,8 @@ import {
   CalendarCheck2,
   ChevronLeft,
   ChevronRight,
+  Bookmark,
+  Calculator,
 } from "lucide-react";
 import {
   DrawerShell,
@@ -28,7 +30,7 @@ import {
 } from "@/components/MotionPrimitives";
 import { CustomSelect } from "@/components/CustomSelect";
 import { useToast } from "@/components/ToastProvider";
-import { formatCompactINR } from "@/lib/format";
+import { formatCompactINR, formatINR } from "@/lib/format";
 
 interface PublicBroker {
   id: number;
@@ -56,8 +58,18 @@ const DEFAULT_PHOTO =
 const inputClass =
   "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition-colors focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/10";
 
+function calcMonthlyEmi(price: number, years: number): number {
+  const principal = price * 0.8; // 20% down payment
+  const r = 0.085 / 12; // 8.5% p.a.
+  const n = years * 12;
+  if (principal <= 0 || n <= 0) return 0;
+  return Math.round((principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+}
+
 export function LandingPage() {
   const { toast } = useToast();
+  const { scrollYProgress } = useScroll();
+
   const [broker, setBroker] = useState<PublicBroker | null>(null);
   const [properties, setProperties] = useState<PublicProperty[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,14 +77,20 @@ export function LandingPage() {
   // Hero spotlight index
   const [spotIdx, setSpotIdx] = useState(0);
 
-  // Search & filters
+  // Search, filters, sort & shortlist
   const [search, setSearch] = useState("");
   const [txFilter, setTxFilter] = useState<"all" | "sale" | "rent">("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [budgetFilter, setBudgetFilter] = useState("all");
+  const [sortBy, setSortBy] = useState<"newest" | "price_asc" | "price_desc">("newest");
   const [locChip, setLocChip] = useState("all");
+  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [onlySaved, setOnlySaved] = useState(false);
 
-  // Details drawer
+  // Details drawer + gallery + EMI tenure
   const [viewing, setViewing] = useState<PublicProperty | null>(null);
+  const [galleryIdx, setGalleryIdx] = useState(0);
+  const [emiYears, setEmiYears] = useState(20);
 
   // Enquiry form
   const [name, setName] = useState("");
@@ -87,6 +105,12 @@ export function LandingPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    try {
+      const raw = localStorage.getItem("genz_saved_properties");
+      if (raw) setSavedIds(JSON.parse(raw));
+    } catch {
+      // ignore
+    }
     fetch("/api/public/enquiry", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -98,7 +122,6 @@ export function LandingPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Auto-advance spotlight gently
   useEffect(() => {
     if (properties.length <= 1) return;
     const id = setInterval(() => {
@@ -106,6 +129,25 @@ export function LandingPage() {
     }, 5500);
     return () => clearInterval(id);
   }, [properties.length]);
+
+  const toggleSave = (id: number) => {
+    setSavedIds((prev) => {
+      const exists = prev.includes(id);
+      const next = exists ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("genz_saved_properties", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      toast(exists ? "Removed from shortlist" : "Saved to shortlist", exists ? "info" : "success");
+      return next;
+    });
+  };
+
+  const openDetails = (p: PublicProperty) => {
+    setGalleryIdx(0);
+    setViewing(p);
+  };
 
   const spotlightList = properties.slice(0, 4);
   const currentSpot = spotlightList[spotIdx] ?? null;
@@ -119,25 +161,44 @@ export function LandingPage() {
     return ["all", ...Array.from(areas).slice(0, 5)];
   }, [properties]);
 
-  const filteredProperties = properties.filter((p) => {
-    if (txFilter !== "all" && p.transactionType !== txFilter) return false;
-    if (typeFilter !== "all" && p.propertyType !== typeFilter) return false;
-    if (
-      locChip !== "all" &&
-      !p.location.toLowerCase().includes(locChip.toLowerCase())
-    ) {
-      return false;
+  const filteredProperties = useMemo(() => {
+    const list = properties.filter((p) => {
+      if (onlySaved && !savedIds.includes(p.id)) return false;
+      if (txFilter !== "all" && p.transactionType !== txFilter) return false;
+      if (typeFilter !== "all" && p.propertyType !== typeFilter) return false;
+      if (
+        locChip !== "all" &&
+        !p.location.toLowerCase().includes(locChip.toLowerCase())
+      ) {
+        return false;
+      }
+      const price = Number(p.price);
+      if (budgetFilter === "under_50l" && price >= 5_000_000) return false;
+      if (budgetFilter === "50l_1cr" && (price < 5_000_000 || price > 10_000_000))
+        return false;
+      if (budgetFilter === "1cr_2cr" && (price < 10_000_000 || price > 20_000_000))
+        return false;
+      if (budgetFilter === "above_2cr" && price <= 20_000_000) return false;
+
+      if (search.trim()) {
+        const q = search.toLowerCase().trim();
+        return (
+          p.title.toLowerCase().includes(q) ||
+          p.location.toLowerCase().includes(q) ||
+          p.propertyType.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+
+    if (sortBy === "price_asc") {
+      return [...list].sort((a, b) => Number(a.price) - Number(b.price));
     }
-    if (search.trim()) {
-      const q = search.toLowerCase().trim();
-      return (
-        p.title.toLowerCase().includes(q) ||
-        p.location.toLowerCase().includes(q) ||
-        p.propertyType.toLowerCase().includes(q)
-      );
+    if (sortBy === "price_desc") {
+      return [...list].sort((a, b) => Number(b.price) - Number(a.price));
     }
-    return true;
-  });
+    return list;
+  }, [properties, onlySaved, savedIds, txFilter, typeFilter, locChip, budgetFilter, search, sortBy]);
 
   const startEnquiry = (propId: number) => {
     setViewing(null);
@@ -183,8 +244,19 @@ export function LandingPage() {
     }
   };
 
+  const viewingPhotos =
+    viewing && viewing.photos && viewing.photos.length > 0
+      ? viewing.photos
+      : [DEFAULT_PHOTO];
+
   return (
     <div className="min-h-screen bg-[#faf9f6] text-stone-900 selection:bg-emerald-900 selection:text-white">
+      {/* Scroll-Linked Progress Hairline */}
+      <motion.div
+        style={{ scaleX: scrollYProgress, originX: 0 }}
+        className="fixed top-0 left-0 right-0 h-[2px] bg-emerald-700 z-50 pointer-events-none"
+      />
+
       {/* Sticky Navbar */}
       <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#faf9f6]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
@@ -207,13 +279,29 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <a
-              href="#properties-section"
-              className="hidden sm:inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium text-stone-600 hover:text-stone-900 transition-colors"
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setOnlySaved((v) => !v);
+                document
+                  .getElementById("properties-section")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                onlySaved
+                  ? "border-emerald-800 bg-emerald-50 text-emerald-950"
+                  : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+              }`}
             >
-              Browse Properties
-            </a>
+              <Bookmark
+                className={`h-3.5 w-3.5 ${
+                  savedIds.length > 0 ? "fill-emerald-800 text-emerald-800" : ""
+                }`}
+              />
+              <span className="hidden sm:inline">Shortlist</span>
+              <span className="tabular-nums">({savedIds.length})</span>
+            </button>
             <a
               href="#enquiry-form"
               className="hidden sm:inline-flex items-center rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors"
@@ -252,11 +340,12 @@ export function LandingPage() {
 
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-lg">
               Explore verified apartments, independent villas, plots, and
-              commercial spaces. Compare details and book a direct site visit
-              with {broker?.name ?? "our property advisor"}.
+              commercial spaces. Compare EMI estimates, shortlist favorites, and
+              book a direct site visit with{" "}
+              {broker?.name ?? "our property advisor"}.
             </p>
 
-            {/* Quick Search Box right in Hero */}
+            {/* Quick Search & Filter Box */}
             <div className="rounded-2xl border border-stone-200/90 bg-white p-3 shadow-[0_12px_32px_-12px_rgba(28,25,23,0.1)] space-y-2.5">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
@@ -268,7 +357,7 @@ export function LandingPage() {
                   className="w-full rounded-lg border border-stone-200 bg-stone-50/60 pl-9 pr-3 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:bg-white"
                 />
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <CustomSelect
                   compact
                   value={txFilter}
@@ -292,11 +381,23 @@ export function LandingPage() {
                     { value: "commercial", label: "Commercial" },
                   ]}
                 />
+                <CustomSelect
+                  compact
+                  value={budgetFilter}
+                  onChange={setBudgetFilter}
+                  options={[
+                    { value: "all", label: "Any Budget" },
+                    { value: "under_50l", label: "Under ₹50L" },
+                    { value: "50l_1cr", label: "₹50L – ₹1Cr" },
+                    { value: "1cr_2cr", label: "₹1Cr – ₹2Cr" },
+                    { value: "above_2cr", label: "Above ₹2Cr" },
+                  ]}
+                />
                 <a
                   href="#properties-section"
-                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 transition-colors tabular-nums"
                 >
-                  View {filteredProperties.length} Results
+                  {filteredProperties.length} Matches
                 </a>
               </div>
             </div>
@@ -329,7 +430,6 @@ export function LandingPage() {
 
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent" />
 
-                  {/* Top Badges & Arrows */}
                   <div className="absolute top-4 inset-x-4 flex items-center justify-between">
                     <span className="rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-950 shadow-xs">
                       Featured · For {currentSpot.transactionType}
@@ -364,7 +464,6 @@ export function LandingPage() {
                     )}
                   </div>
 
-                  {/* Bottom Spotlight Overlay */}
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentSpot.id}
@@ -388,7 +487,7 @@ export function LandingPage() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => setViewing(currentSpot)}
+                        onClick={() => openDetails(currentSpot)}
                         className="shrink-0 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-stone-900 hover:bg-emerald-50 cursor-pointer transition-colors"
                       >
                         Inspect
@@ -397,7 +496,6 @@ export function LandingPage() {
                   </AnimatePresence>
                 </div>
 
-                {/* Progress Dots */}
                 {spotlightList.length > 1 && (
                   <div className="flex items-center justify-between px-4 py-3 bg-white">
                     <span className="text-[11px] font-medium text-stone-500">
@@ -474,46 +572,61 @@ export function LandingPage() {
           })}
         </section>
 
-        {/* Available Properties Showcase + Location Chips */}
+        {/* Available Properties Showcase + Location Chips + Sort */}
         <section id="properties-section" className="scroll-mt-20 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-stone-900">
-                Available Properties
+                {onlySaved ? "Shortlisted Properties" : "Available Properties"}
               </h2>
-              <p className="text-xs text-stone-500 mt-0.5">
+              <p className="text-xs text-stone-500 mt-0.5 tabular-nums">
                 Showing {filteredProperties.length} of {properties.length} available listing(s)
               </p>
             </div>
 
-            {/* Sliding Location Filter Chips */}
-            <div className="flex flex-wrap gap-1.5">
-              {locationChips.map((chip) => {
-                const active = locChip === chip;
-                return (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => setLocChip(chip)}
-                    className={`relative rounded-lg px-3 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
-                      active
-                        ? "text-white"
-                        : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
-                    }`}
-                  >
-                    {active && (
-                      <motion.div
-                        layoutId="landingLocChip"
-                        transition={LUXURY_SPRING}
-                        className="absolute inset-0 rounded-lg bg-emerald-900 -z-0"
-                      />
-                    )}
-                    <span className="relative z-10">
-                      {chip === "all" ? "All Locations" : chip}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {locationChips.map((chip) => {
+                  const active = locChip === chip;
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => setLocChip(chip)}
+                      className={`relative rounded-lg px-3 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
+                        active
+                          ? "text-white"
+                          : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+                      }`}
+                    >
+                      {active && (
+                        <motion.div
+                          layoutId="landingLocChip"
+                          transition={LUXURY_SPRING}
+                          className="absolute inset-0 rounded-lg bg-emerald-900 -z-0"
+                        />
+                      )}
+                      <span className="relative z-10">
+                        {chip === "all" ? "All Locations" : chip}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <CustomSelect
+                compact
+                value={sortBy}
+                onChange={(v) =>
+                  setSortBy(v as "newest" | "price_asc" | "price_desc")
+                }
+                className="w-[155px]"
+                options={[
+                  { value: "newest", label: "Sort: Newest" },
+                  { value: "price_asc", label: "Price: Low → High" },
+                  { value: "price_desc", label: "Price: High → Low" },
+                ]}
+              />
             </div>
           </div>
 
@@ -535,7 +648,9 @@ export function LandingPage() {
                   setSearch("");
                   setTxFilter("all");
                   setTypeFilter("all");
+                  setBudgetFilter("all");
                   setLocChip("all");
+                  setOnlySaved(false);
                 }}
               >
                 Clear All Filters
@@ -543,83 +658,103 @@ export function LandingPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredProperties.map((p, idx) => (
-                <motion.div
-                  key={p.id}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-30px" }}
-                  transition={{ duration: 0.24, delay: idx * 0.04 }}
-                  whileHover={{ y: -3 }}
-                  className="group overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] hover:shadow-[0_12px_28px_-10px_rgba(28,25,23,0.1)] transition-shadow flex flex-col"
-                >
-                  <div className="relative h-48 bg-stone-100 overflow-hidden">
-                    <img
-                      src={p.photos?.[0] || DEFAULT_PHOTO}
-                      alt={p.title}
-                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
-                    />
-                    <span className="absolute top-3 left-3 rounded-md bg-emerald-950/85 px-2 py-0.5 text-[11px] font-medium uppercase text-white">
-                      For {p.transactionType}
-                    </span>
-                    <div className="absolute bottom-3 left-3 rounded-lg bg-white/95 backdrop-blur-sm px-2.5 py-1 shadow-sm">
-                      <p className="text-sm font-semibold text-stone-900 tabular-nums">
-                        {formatCompactINR(p.price)}
-                        {p.transactionType === "rent" ? (
-                          <span className="text-[11px] font-normal text-stone-500">
-                            {" "}
-                            /mo
-                          </span>
-                        ) : null}
+              {filteredProperties.map((p, idx) => {
+                const isSaved = savedIds.includes(p.id);
+                return (
+                  <motion.div
+                    key={p.id}
+                    layout
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-30px" }}
+                    transition={{ duration: 0.24, delay: idx * 0.04 }}
+                    whileHover={{ y: -3 }}
+                    className="group overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] hover:shadow-[0_12px_28px_-10px_rgba(28,25,23,0.1)] transition-shadow flex flex-col"
+                  >
+                    <div className="relative h-48 bg-stone-100 overflow-hidden">
+                      <img
+                        src={p.photos?.[0] || DEFAULT_PHOTO}
+                        alt={p.title}
+                        className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                      />
+                      <span className="absolute top-3 left-3 rounded-md bg-emerald-950/85 px-2 py-0.5 text-[11px] font-medium uppercase text-white">
+                        For {p.transactionType}
+                      </span>
+
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.85 }}
+                        onClick={() => toggleSave(p.id)}
+                        aria-label={isSaved ? "Remove from shortlist" : "Save property"}
+                        className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 backdrop-blur-sm text-stone-700 hover:bg-white shadow-xs cursor-pointer"
+                      >
+                        <Bookmark
+                          className={`h-3.5 w-3.5 transition-colors ${
+                            isSaved
+                              ? "fill-emerald-800 text-emerald-800"
+                              : "text-stone-600"
+                          }`}
+                        />
+                      </motion.button>
+
+                      <div className="absolute bottom-3 left-3 rounded-lg bg-white/95 backdrop-blur-sm px-2.5 py-1 shadow-sm">
+                        <p className="text-sm font-semibold text-stone-900 tabular-nums">
+                          {formatCompactINR(p.price)}
+                          {p.transactionType === "rent" ? (
+                            <span className="text-[11px] font-normal text-stone-500">
+                              {" "}
+                              /mo
+                            </span>
+                          ) : null}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="p-4 flex-1 flex flex-col">
+                      <h3 className="text-sm font-semibold text-stone-900 line-clamp-1">
+                        {p.title}
+                      </h3>
+                      <p className="mt-1 flex items-center gap-1 text-xs text-stone-500">
+                        <MapPin className="h-3.5 w-3.5 text-stone-400 shrink-0" />
+                        <span className="truncate">{p.location}</span>
                       </p>
-                    </div>
-                  </div>
 
-                  <div className="p-4 flex-1 flex flex-col">
-                    <h3 className="text-sm font-semibold text-stone-900 line-clamp-1">
-                      {p.title}
-                    </h3>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-stone-500">
-                      <MapPin className="h-3.5 w-3.5 text-stone-400 shrink-0" />
-                      <span className="truncate">{p.location}</span>
-                    </p>
+                      <div className="mt-3 flex items-center gap-4 text-xs text-stone-600 tabular-nums">
+                        {p.area && (
+                          <span className="flex items-center gap-1">
+                            <Maximize2 className="h-3.5 w-3.5 text-stone-400" />
+                            {p.area}
+                          </span>
+                        )}
+                        {p.bedrooms != null && (
+                          <span className="flex items-center gap-1">
+                            <BedDouble className="h-3.5 w-3.5 text-stone-400" />
+                            {p.bedrooms} Beds
+                          </span>
+                        )}
+                      </div>
 
-                    <div className="mt-3 flex items-center gap-4 text-xs text-stone-600 tabular-nums">
-                      {p.area && (
-                        <span className="flex items-center gap-1">
-                          <Maximize2 className="h-3.5 w-3.5 text-stone-400" />
-                          {p.area}
-                        </span>
-                      )}
-                      {p.bedrooms != null && (
-                        <span className="flex items-center gap-1">
-                          <BedDouble className="h-3.5 w-3.5 text-stone-400" />
-                          {p.bedrooms} Beds
-                        </span>
-                      )}
+                      <div className="mt-auto pt-4 flex items-center gap-2 border-t border-stone-100">
+                        <TactileButton
+                          variant="secondary"
+                          onClick={() => openDetails(p)}
+                          className="flex-1 !min-h-[34px] !text-xs"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Details
+                        </TactileButton>
+                        <TactileButton
+                          onClick={() => startEnquiry(p.id)}
+                          className="flex-1 !min-h-[34px] !text-xs group/btn"
+                        >
+                          Enquire
+                          <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-0.5" />
+                        </TactileButton>
+                      </div>
                     </div>
-
-                    <div className="mt-auto pt-4 flex items-center gap-2 border-t border-stone-100">
-                      <TactileButton
-                        variant="secondary"
-                        onClick={() => setViewing(p)}
-                        className="flex-1 !min-h-[34px] !text-xs"
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                        Details
-                      </TactileButton>
-                      <TactileButton
-                        onClick={() => startEnquiry(p.id)}
-                        className="flex-1 !min-h-[34px] !text-xs group/btn"
-                      >
-                        Enquire
-                        <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-0.5" />
-                      </TactileButton>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
+                  </motion.div>
+                );
+              })}
             </div>
           )}
         </section>
@@ -793,7 +928,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      {/* Property Details Slide-Over Drawer */}
+      {/* Property Details Slide-Over Drawer with Multi-Photo Gallery & EMI Estimator */}
       <DrawerShell
         open={!!viewing}
         onClose={() => setViewing(null)}
@@ -802,11 +937,45 @@ export function LandingPage() {
       >
         {viewing && (
           <div className="space-y-4">
-            <img
-              src={viewing.photos?.[0] || DEFAULT_PHOTO}
-              alt={viewing.title}
-              className="h-56 w-full rounded-xl object-cover"
-            />
+            <div className="space-y-2">
+              <div className="relative h-56 w-full overflow-hidden rounded-xl bg-stone-100">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={viewingPhotos[galleryIdx] ?? viewingPhotos[0]}
+                    src={viewingPhotos[galleryIdx] ?? viewingPhotos[0]}
+                    alt={viewing.title}
+                    initial={{ opacity: 0.4 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.4 }}
+                    transition={{ duration: 0.25 }}
+                    className="h-full w-full object-cover"
+                  />
+                </AnimatePresence>
+              </div>
+              {viewingPhotos.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {viewingPhotos.map((src, i) => (
+                    <button
+                      key={src + i}
+                      type="button"
+                      onClick={() => setGalleryIdx(i)}
+                      className={`h-12 w-16 shrink-0 overflow-hidden rounded-lg border-2 cursor-pointer transition-all ${
+                        galleryIdx === i
+                          ? "border-emerald-800"
+                          : "border-transparent opacity-60 hover:opacity-100"
+                      }`}
+                    >
+                      <img
+                        src={src}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="flex items-center justify-between">
               <p className="text-2xl font-semibold text-stone-900 tabular-nums">
                 {formatCompactINR(viewing.price)}
@@ -821,10 +990,12 @@ export function LandingPage() {
                 For {viewing.transactionType}
               </span>
             </div>
+
             <p className="text-xs font-medium text-stone-600 flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-stone-400" />
               {viewing.location}
             </p>
+
             <div className="grid grid-cols-3 gap-2 rounded-xl border border-stone-100 bg-stone-50 p-3 text-xs">
               <div>
                 <span className="text-stone-400 block">Type</span>
@@ -845,11 +1016,49 @@ export function LandingPage() {
                 </span>
               </div>
             </div>
+
             {viewing.description && (
               <p className="text-xs text-stone-600 leading-relaxed">
                 {viewing.description}
               </p>
             )}
+
+            {/* Interactive EMI Estimator for For-Sale Properties */}
+            {viewing.transactionType === "sale" && (
+              <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-emerald-950 flex items-center gap-1.5">
+                    <Calculator className="h-3.5 w-3.5 text-emerald-800" />
+                    Estimated Monthly EMI
+                  </span>
+                  <span className="text-sm font-semibold text-emerald-900 tabular-nums">
+                    {formatINR(calcMonthlyEmi(Number(viewing.price), emiYears))}/mo
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-stone-500">
+                    80% loan @ 8.5% p.a.
+                  </span>
+                  <div className="flex gap-1">
+                    {[10, 15, 20, 25].map((yr) => (
+                      <button
+                        key={yr}
+                        type="button"
+                        onClick={() => setEmiYears(yr)}
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
+                          emiYears === yr
+                            ? "bg-emerald-900 text-white"
+                            : "bg-white border border-stone-200 text-stone-600 hover:bg-stone-50"
+                        }`}
+                      >
+                        {yr}y
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
             <TactileButton
               onClick={() => startEnquiry(viewing.id)}
               className="w-full"
