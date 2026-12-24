@@ -78,7 +78,15 @@ export async function POST(req: NextRequest) {
         enquiryIntakeEnabled: broker.enquiryIntakeEnabled,
       },
     });
-  } catch {
+  } catch (err) {
+    console.error("[auth/login] error:", err);
+    const msg = err instanceof Error ? err.message : "";
+    if (msg.includes("DATABASE_URL")) {
+      return jsonError("Server database is not configured (DATABASE_URL).", 500);
+    }
+    if (msg.includes("JWT_SECRET")) {
+      return jsonError("Server auth secret is not configured (JWT_SECRET >= 32 chars).", 500);
+    }
     return jsonError("Authentication failed.", 500);
   }
 }

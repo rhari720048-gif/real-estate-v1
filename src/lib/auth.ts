@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 const COOKIE_NAME = "genz_broker_session";
 
 function getJwtSecret(): Uint8Array {
-  const secret = process.env.JWT_SECRET;
+  const secret = process.env.JWT_SECRET?.trim().replace(/^["']|["']$/g, "");
   if (!secret || secret.length < 32) {
     throw new Error("JWT_SECRET must be set and at least 32 characters.");
   }

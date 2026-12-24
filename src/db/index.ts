@@ -11,12 +11,12 @@ const globalForPg = globalThis as unknown as {
 
 function getPool(): Pool {
   if (!globalForPg.pgPool) {
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) {
+    const raw = process.env.DATABASE_URL?.trim().replace(/^["']|["']$/g, "");
+    if (!raw) {
       throw new Error("DATABASE_URL environment variable is not set.");
     }
     globalForPg.pgPool = new Pool({
-      connectionString,
+      connectionString: raw,
       max: 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
