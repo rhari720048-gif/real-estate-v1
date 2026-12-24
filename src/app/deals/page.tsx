@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { BadgeIndianRupee, Plus, Wallet } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
+import { CustomSelect } from "@/components/CustomSelect";
 import { useBroker } from "@/context/BrokerContext";
 import {
   ModalShell,
@@ -284,44 +285,36 @@ export default function DealsPage() {
               <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Customer *
               </label>
-              <select
+              <CustomSelect
                 required
                 value={customerId}
-                onChange={(e) => setCustomerId(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select customer...</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setCustomerId}
+                placeholder="Select customer..."
+                options={customers.map((c) => ({
+                  value: String(c.id),
+                  label: c.name ?? "",
+                }))}
+              />
             </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Property *
               </label>
-              <select
+              <CustomSelect
                 required
                 value={propertyId}
-                onChange={(e) => {
-                  setPropertyId(e.target.value);
-                  const found = properties.find(
-                    (p) => String(p.id) === e.target.value
-                  );
+                onChange={(val) => {
+                  setPropertyId(val);
+                  const found = properties.find((p) => String(p.id) === val);
                   if (found?.price) setDealValue(String(Number(found.price)));
                 }}
-                className={inputClass}
-              >
-                <option value="">Select property...</option>
-                {properties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title}
-                  </option>
-                ))}
-              </select>
+                placeholder="Select property..."
+                options={properties.map((p) => ({
+                  value: String(p.id),
+                  label: p.title ?? "",
+                }))}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -357,18 +350,16 @@ export default function DealsPage() {
                 <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Commission Type
                 </label>
-                <select
+                <CustomSelect
                   value={commissionType}
-                  onChange={(e) =>
-                    setCommissionType(
-                      e.target.value as "percentage" | "fixed"
-                    )
+                  onChange={(v) =>
+                    setCommissionType(v as "percentage" | "fixed")
                   }
-                  className={inputClass}
-                >
-                  <option value="percentage">Percentage (%)</option>
-                  <option value="fixed">Fixed Amount (₹)</option>
-                </select>
+                  options={[
+                    { value: "percentage", label: "Percentage (%)" },
+                    { value: "fixed", label: "Fixed Amount (₹)" },
+                  ]}
+                />
               </div>
               {commissionType === "percentage" && (
                 <div>

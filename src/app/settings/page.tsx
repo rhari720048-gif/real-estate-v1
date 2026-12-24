@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { LogOut, Save } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
+import { CustomSelect } from "@/components/CustomSelect";
 import { useBroker } from "@/context/BrokerContext";
 import {
   PageWrapper,
@@ -108,14 +109,14 @@ export default function SettingsPage() {
                   <label className="mb-1.5 block text-xs font-medium text-stone-700">
                     {t.settings.language}
                   </label>
-                  <select
+                  <CustomSelect
                     value={language}
-                    onChange={(e) => setLanguage(e.target.value as Lang)}
-                    className={inputClass}
-                  >
-                    <option value="en">English</option>
-                    <option value="ta">தமிழ் (Tamil)</option>
-                  </select>
+                    onChange={(v) => setLanguage(v as Lang)}
+                    options={[
+                      { value: "en", label: "English" },
+                      { value: "ta", label: "தமிழ் (Tamil)" },
+                    ]}
+                  />
                 </div>
               </div>
 

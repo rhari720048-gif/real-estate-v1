@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
+import { CustomSelect } from "@/components/CustomSelect";
 import { useBroker } from "@/context/BrokerContext";
 import {
   DrawerShell,
@@ -390,34 +391,34 @@ export default function CustomersPage() {
                 <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Customer Type
                 </label>
-                <select
+                <CustomSelect
                   value={customerType}
-                  onChange={(e) =>
-                    setCustomerType(e.target.value as Customer["customerType"])
+                  onChange={(v) =>
+                    setCustomerType(v as Customer["customerType"])
                   }
-                  className={inputClass}
-                >
-                  <option value="buyer">Buyer</option>
-                  <option value="tenant">Tenant</option>
-                  <option value="seller">Seller</option>
-                </select>
+                  options={[
+                    { value: "buyer", label: "Buyer" },
+                    { value: "tenant", label: "Tenant" },
+                    { value: "seller", label: "Seller" },
+                  ]}
+                />
               </div>
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Preferred Property Type
                 </label>
-                <select
+                <CustomSelect
                   value={preferredPropertyType}
-                  onChange={(e) => setPreferredPropertyType(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="">Any</option>
-                  <option value="apartment">Apartment</option>
-                  <option value="villa">Villa</option>
-                  <option value="house">House</option>
-                  <option value="plot">Plot</option>
-                  <option value="commercial">Commercial</option>
-                </select>
+                  onChange={(v) => setPreferredPropertyType(v)}
+                  options={[
+                    { value: "", label: "Any" },
+                    { value: "apartment", label: "Apartment" },
+                    { value: "villa", label: "Villa" },
+                    { value: "house", label: "House" },
+                    { value: "plot", label: "Plot" },
+                    { value: "commercial", label: "Commercial" },
+                  ]}
+                />
               </div>
             </div>
 

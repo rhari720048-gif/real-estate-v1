@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
+import { CustomSelect } from "@/components/CustomSelect";
 import { useBroker } from "@/context/BrokerContext";
 import {
   LUXURY_SPRING,
@@ -426,24 +427,24 @@ export default function LeadsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <select
+                  <CustomSelect
+                    compact
                     disabled={busyId === l.id}
                     value={l.status}
-                    onChange={(e) =>
-                      updateLead(l.id, {
-                        status: e.target.value as Lead["status"],
-                      })
+                    onChange={(val) =>
+                      updateLead(l.id, { status: val as Lead["status"] })
                     }
-                    aria-label="Lead status"
-                    className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 outline-none focus:border-emerald-800 disabled:opacity-50"
-                  >
-                    <option value="new">New</option>
-                    <option value="contacted">Contacted</option>
-                    <option value="interested">Interested</option>
-                    <option value="visit_scheduled">Visit Scheduled</option>
-                    <option value="closed">Closed</option>
-                    <option value="lost">Lost</option>
-                  </select>
+                    ariaLabel="Lead status"
+                    className="w-[140px]"
+                    options={[
+                      { value: "new", label: "New" },
+                      { value: "contacted", label: "Contacted" },
+                      { value: "interested", label: "Interested" },
+                      { value: "visit_scheduled", label: "Visit Scheduled" },
+                      { value: "closed", label: "Closed" },
+                      { value: "lost", label: "Lost" },
+                    ]}
+                  />
 
                   <div className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5">
                     <Calendar className="h-3.5 w-3.5 text-stone-400" />
@@ -486,37 +487,34 @@ export default function LeadsPage() {
               <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Customer *
               </label>
-              <select
+              <CustomSelect
                 required
                 value={customerId}
-                onChange={(e) => setCustomerId(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select customer...</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setCustomerId}
+                placeholder="Select customer..."
+                options={customers.map((c) => ({
+                  value: String(c.id),
+                  label: c.name ?? "",
+                }))}
+              />
             </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-stone-700">
                 Interested Property (optional)
               </label>
-              <select
+              <CustomSelect
                 value={propertyId}
-                onChange={(e) => setPropertyId(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">General Requirement</option>
-                {properties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title}
-                  </option>
-                ))}
-              </select>
+                onChange={setPropertyId}
+                placeholder="General Requirement"
+                options={[
+                  { value: "", label: "General Requirement" },
+                  ...properties.map((p) => ({
+                    value: String(p.id),
+                    label: p.title ?? "",
+                  })),
+                ]}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -524,36 +522,32 @@ export default function LeadsPage() {
                 <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Source
                 </label>
-                <select
+                <CustomSelect
                   value={source}
-                  onChange={(e) =>
-                    setSource(e.target.value as Lead["source"])
-                  }
-                  className={inputClass}
-                >
-                  <option value="phone">Phone</option>
-                  <option value="whatsapp">WhatsApp</option>
-                  <option value="website">Website</option>
-                  <option value="referral">Referral</option>
-                  <option value="other">Other</option>
-                </select>
+                  onChange={(v) => setSource(v as Lead["source"])}
+                  options={[
+                    { value: "phone", label: "Phone" },
+                    { value: "whatsapp", label: "WhatsApp" },
+                    { value: "website", label: "Website" },
+                    { value: "referral", label: "Referral" },
+                    { value: "other", label: "Other" },
+                  ]}
+                />
               </div>
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Status
                 </label>
-                <select
+                <CustomSelect
                   value={status}
-                  onChange={(e) =>
-                    setStatus(e.target.value as Lead["status"])
-                  }
-                  className={inputClass}
-                >
-                  <option value="new">New</option>
-                  <option value="contacted">Contacted</option>
-                  <option value="interested">Interested</option>
-                  <option value="visit_scheduled">Visit Scheduled</option>
-                </select>
+                  onChange={(v) => setStatus(v as Lead["status"])}
+                  options={[
+                    { value: "new", label: "New" },
+                    { value: "contacted", label: "Contacted" },
+                    { value: "interested", label: "Interested" },
+                    { value: "visit_scheduled", label: "Visit Scheduled" },
+                  ]}
+                />
               </div>
             </div>
 

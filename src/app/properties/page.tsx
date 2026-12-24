@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
+import { CustomSelect } from "@/components/CustomSelect";
 import { useBroker } from "@/context/BrokerContext";
 import {
   DrawerShell,
@@ -364,22 +365,21 @@ export default function PropertiesPage() {
                       {t.common.viewDetails}
                     </button>
                     <div className="flex items-center gap-1">
-                      <select
+                      <CustomSelect
+                        compact
                         disabled={busyId === p.id}
                         value={p.status}
-                        onChange={(e) =>
-                          handleStatusChange(
-                            p.id,
-                            e.target.value as Property["status"]
-                          )
+                        onChange={(val) =>
+                          handleStatusChange(p.id, val as Property["status"])
                         }
-                        aria-label="Quick status change"
-                        className="rounded-md border border-stone-200 bg-stone-50 px-1.5 py-1 text-[11px] font-medium text-stone-700 outline-none focus:border-emerald-800 disabled:opacity-50"
-                      >
-                        <option value="available">Available</option>
-                        <option value="sold">Sold</option>
-                        <option value="rented">Rented</option>
-                      </select>
+                        ariaLabel="Quick status change"
+                        className="w-[105px]"
+                        options={[
+                          { value: "available", label: "Available" },
+                          { value: "sold", label: "Sold" },
+                          { value: "rented", label: "Rented" },
+                        ]}
+                      />
                       <button
                         type="button"
                         onClick={() => openEdit(p)}
@@ -430,37 +430,35 @@ export default function PropertiesPage() {
                 <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Property Type
                 </label>
-                <select
+                <CustomSelect
                   value={propertyType}
-                  onChange={(e) =>
-                    setPropertyType(e.target.value as Property["propertyType"])
+                  onChange={(v) =>
+                    setPropertyType(v as Property["propertyType"])
                   }
-                  className={inputClass}
-                >
-                  <option value="apartment">Apartment</option>
-                  <option value="villa">Villa</option>
-                  <option value="house">Independent House</option>
-                  <option value="plot">Plot / Land</option>
-                  <option value="commercial">Commercial</option>
-                </select>
+                  options={[
+                    { value: "apartment", label: "Apartment" },
+                    { value: "villa", label: "Villa" },
+                    { value: "house", label: "Independent House" },
+                    { value: "plot", label: "Plot / Land" },
+                    { value: "commercial", label: "Commercial" },
+                  ]}
+                />
               </div>
 
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Transaction
                 </label>
-                <select
+                <CustomSelect
                   value={transactionType}
-                  onChange={(e) =>
-                    setTransactionType(
-                      e.target.value as Property["transactionType"]
-                    )
+                  onChange={(v) =>
+                    setTransactionType(v as Property["transactionType"])
                   }
-                  className={inputClass}
-                >
-                  <option value="sale">Sale</option>
-                  <option value="rent">Rent</option>
-                </select>
+                  options={[
+                    { value: "sale", label: "Sale" },
+                    { value: "rent", label: "Rent" },
+                  ]}
+                />
               </div>
             </div>
 
@@ -483,17 +481,15 @@ export default function PropertiesPage() {
                 <label className="mb-1.5 block text-xs font-medium text-stone-700">
                   Status
                 </label>
-                <select
+                <CustomSelect
                   value={status}
-                  onChange={(e) =>
-                    setStatus(e.target.value as Property["status"])
-                  }
-                  className={inputClass}
-                >
-                  <option value="available">Available</option>
-                  <option value="sold">Sold</option>
-                  <option value="rented">Rented</option>
-                </select>
+                  onChange={(v) => setStatus(v as Property["status"])}
+                  options={[
+                    { value: "available", label: "Available" },
+                    { value: "sold", label: "Sold" },
+                    { value: "rented", label: "Rented" },
+                  ]}
+                />
               </div>
             </div>
 
