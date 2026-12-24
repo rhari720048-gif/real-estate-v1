@@ -77,6 +77,7 @@ export default function CustomersPage() {
   const [matchCustomer, setMatchCustomer] = useState<Customer | null>(null);
   const [matches, setMatches] = useState<MatchItem[]>([]);
   const [matchLoading, setMatchLoading] = useState(false);
+  const [matchPhase, setMatchPhase] = useState(0);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -205,16 +206,26 @@ export default function CustomersPage() {
     setMatchCustomer(c);
     setMatchOpen(true);
     setMatchLoading(true);
+    setMatchPhase(0);
     setMatches([]);
-    const [res] = await Promise.all([
-      fetch(`/api/matching?customerId=${c.id}`, { cache: "no-store" }),
-      new Promise((resolve) => setTimeout(resolve, 950)),
-    ]);
-    if (res.ok) {
-      const d = await res.json();
-      setMatches(d.matches);
+
+    const t1 = setTimeout(() => setMatchPhase(1), 420);
+    const t2 = setTimeout(() => setMatchPhase(2), 860);
+
+    try {
+      const [res] = await Promise.all([
+        fetch(`/api/matching?customerId=${c.id}`, { cache: "no-store" }),
+        new Promise((resolve) => setTimeout(resolve, 1320)),
+      ]);
+      if (res.ok) {
+        const d = await res.json();
+        setMatches(d.matches);
+      }
+    } finally {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      setMatchLoading(false);
     }
-    setMatchLoading(false);
   };
 
   return (
@@ -504,110 +515,222 @@ export default function CustomersPage() {
             {matchLoading ? (
               <motion.div
                 key="matching-loader"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col items-center justify-center py-14 text-center space-y-5"
+                initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.98, filter: "blur(4px)" }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="relative overflow-hidden rounded-2xl bg-[#0c1411] p-7 text-white shadow-xl"
               >
-                <div className="relative flex h-20 w-20 items-center justify-center">
+                {/* Architectural Radar & Sweep */}
+                <div className="relative mx-auto mb-6 flex h-32 w-32 items-center justify-center">
+                  {/* Outer Precision Rings */}
+                  <div className="absolute inset-0 rounded-full border border-emerald-500/20" />
+                  <div className="absolute inset-4 rounded-full border border-emerald-400/25 border-dashed" />
+                  <div className="absolute inset-9 rounded-full border border-emerald-300/30" />
+
+                  {/* Rotating Conic Radar Beam */}
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ repeat: Infinity, duration: 2.2, ease: "linear" }}
+                    className="absolute inset-0 rounded-full"
+                    style={{
+                      background:
+                        "conic-gradient(from 0deg, rgba(16,185,129,0.38) 0deg, rgba(16,185,129,0.08) 55deg, transparent 110deg)",
+                    }}
+                  />
+
+                  {/* Expanding Pulse */}
                   <motion.span
-                    animate={{ scale: [0.85, 1.35, 0.85], opacity: [0.45, 0.08, 0.45] }}
+                    animate={{ scale: [0.45, 1.05], opacity: [0.7, 0] }}
+                    transition={{ repeat: Infinity, duration: 1.6, ease: "easeOut" }}
+                    className="absolute inset-0 rounded-full border border-emerald-400/60"
+                  />
+
+                  {/* Center Home Emblem */}
+                  <motion.div
+                    animate={{ scale: [1, 1.06, 1] }}
                     transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-                    className="absolute inset-0 rounded-full bg-emerald-500/25"
-                  />
-                  <motion.span
-                    animate={{ scale: [0.95, 1.2, 0.95], opacity: [0.6, 0.15, 0.6] }}
-                    transition={{ repeat: Infinity, duration: 1.8, delay: 0.3, ease: "easeInOut" }}
-                    className="absolute inset-2 rounded-full bg-emerald-600/25"
-                  />
-                  <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-900 text-white shadow-md">
+                    className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-950/90 text-emerald-300 shadow-lg"
+                  >
                     <Home className="h-5 w-5" />
+                  </motion.div>
+                </div>
+
+                {/* Masked Step Ticker */}
+                <div className="text-center space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-400">
+                    Smart Property Engine
+                  </p>
+                  <div className="h-6 overflow-hidden">
+                    <AnimatePresence mode="wait">
+                      <motion.p
+                        key={matchPhase}
+                        initial={{ y: "100%", opacity: 0 }}
+                        animate={{ y: "0%", opacity: 1 }}
+                        exit={{ y: "-80%", opacity: 0 }}
+                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                        className="text-sm font-medium text-white"
+                      >
+                        {matchPhase === 0
+                          ? "01 · Analyzing budget & transaction fit"
+                          : matchPhase === 1
+                          ? "02 · Scanning preferred micro-locations"
+                          : "03 · Ranking your highest-fit homes"}
+                      </motion.p>
+                    </AnimatePresence>
                   </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <p className="text-sm font-semibold text-stone-900">
-                    Finding your best matches...
-                  </p>
-                  <p className="text-xs text-stone-500">
-                    Checking budget fit, preferred location &amp; property type
+                  <p className="text-xs text-stone-400">
+                    Curating listings for {matchCustomer?.name}
                   </p>
                 </div>
 
-                <div className="w-48 h-1.5 overflow-hidden rounded-full bg-stone-100">
+                {/* Bottom Precision Sweep Line */}
+                <div className="mt-6 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
                   <motion.div
                     initial={{ x: "-100%" }}
-                    animate={{ x: "100%" }}
-                    transition={{ repeat: Infinity, duration: 1.1, ease: "easeInOut" }}
-                    className="h-full w-1/2 rounded-full bg-emerald-800"
+                    animate={{ x: "200%" }}
+                    transition={{ repeat: Infinity, duration: 1.15, ease: "easeInOut" }}
+                    className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-emerald-400 to-transparent"
                   />
                 </div>
               </motion.div>
             ) : matches.length === 0 ? (
-              <motion.p
+              <motion.div
                 key="no-matches"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="rounded-xl bg-stone-50 p-6 text-center text-xs text-stone-500"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="rounded-2xl border border-stone-200 bg-stone-50 p-8 text-center space-y-1.5"
               >
-                {t.customers.noMatches}
-              </motion.p>
+                <p className="text-sm font-medium text-stone-800">
+                  {t.customers.noMatches}
+                </p>
+                <p className="text-xs text-stone-500">
+                  Try adjusting budget or preferred location for {matchCustomer?.name}.
+                </p>
+              </motion.div>
             ) : (
               <motion.div
                 key="match-results"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
+                transition={{ duration: 0.25 }}
                 className="space-y-3"
               >
-                <p className="rounded-lg border border-stone-200/80 bg-stone-50 px-3 py-2 text-[11px] text-stone-500">
-                  Scored by transaction type, budget fit, preferred location, and property type.
-                </p>
-                {matches.map((m, idx) => (
-                  <motion.div
-                    key={m.property.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22, delay: idx * 0.06 }}
-                    className="rounded-xl border border-stone-200 bg-white p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h4 className="text-sm font-medium text-stone-900">
-                          {m.property.title}
-                        </h4>
-                        <p className="text-xs text-stone-500 mt-0.5 tabular-nums">
-                          {m.property.location} ·{" "}
-                          <span className="font-semibold text-stone-900">
-                            {formatCompactINR(m.property.price)}
+                {/* Curated Summary Header */}
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex items-center justify-between rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2.5"
+                >
+                  <span className="text-xs font-medium text-emerald-950">
+                    {matches.length} Curated Match{matches.length > 1 ? "es" : ""} Found
+                  </span>
+                  <span className="text-[11px] font-semibold text-emerald-800 tabular-nums">
+                    Top Fit · {matches[0]?.matchScore}%
+                  </span>
+                </motion.div>
+
+                {matches.map((m, idx) => {
+                  const isTop = idx === 0;
+                  const radius = 17;
+                  const circumference = 2 * Math.PI * radius;
+                  const strokeOffset =
+                    circumference - (m.matchScore / 100) * circumference;
+
+                  return (
+                    <motion.div
+                      key={m.property.id}
+                      initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      whileHover={{ y: -2 }}
+                      transition={{
+                        duration: 0.38,
+                        delay: idx * 0.08,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className={`group rounded-2xl border p-4 transition-shadow ${
+                        isTop
+                          ? "border-emerald-300/90 bg-white shadow-[0_12px_30px_-12px_rgba(6,78,59,0.18)]"
+                          : "border-stone-200 bg-white hover:shadow-sm"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          {isTop && (
+                            <span className="mb-1 inline-block rounded-md bg-emerald-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                              Best Match
+                            </span>
+                          )}
+                          <h4 className="text-sm font-semibold text-stone-900 truncate">
+                            {m.property.title}
+                          </h4>
+                          <p className="text-xs text-stone-500 mt-0.5 tabular-nums">
+                            {m.property.location} ·{" "}
+                            <span className="font-semibold text-stone-900">
+                              {formatCompactINR(m.property.price)}
+                            </span>
+                          </p>
+                        </div>
+
+                        {/* Animated Circular Match Score Ring */}
+                        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
+                          <svg className="h-11 w-11 -rotate-90" viewBox="0 0 42 42">
+                            <circle
+                              cx="21"
+                              cy="21"
+                              r={radius}
+                              fill="none"
+                              stroke="#e7e5e4"
+                              strokeWidth="3"
+                            />
+                            <motion.circle
+                              cx="21"
+                              cy="21"
+                              r={radius}
+                              fill="none"
+                              stroke={isTop ? "#065f46" : "#10b981"}
+                              strokeWidth="3"
+                              strokeLinecap="round"
+                              strokeDasharray={circumference}
+                              initial={{ strokeDashoffset: circumference }}
+                              animate={{ strokeDashoffset: strokeOffset }}
+                              transition={{
+                                duration: 0.85,
+                                delay: 0.15 + idx * 0.08,
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
+                            />
+                          </svg>
+                          <span className="absolute text-[10px] font-bold text-stone-900 tabular-nums">
+                            {m.matchScore}%
                           </span>
-                        </p>
+                        </div>
                       </div>
-                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 tabular-nums">
-                        {m.matchScore}% Match
-                      </span>
-                    </div>
-                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap gap-1.5">
-                        {m.matchReasons.map((r) => (
-                          <span
-                            key={r}
-                            className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600"
-                          >
-                            ✓ {r}
-                          </span>
-                        ))}
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-stone-100">
+                        <div className="flex flex-wrap gap-1.5">
+                          {m.matchReasons.map((r) => (
+                            <span
+                              key={r}
+                              className="rounded-md border border-stone-200/90 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600"
+                            >
+                              ✓ {r}
+                            </span>
+                          ))}
+                        </div>
+                        <Link
+                          href={`/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${m.property.id}`}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-900 hover:text-emerald-700 transition-colors"
+                        >
+                          <CalendarCheck2 className="h-3.5 w-3.5" />
+                          Schedule Visit →
+                        </Link>
                       </div>
-                      <Link
-                        href={`/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${m.property.id}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-900 hover:underline"
-                      >
-                        <CalendarCheck2 className="h-3 w-3" />
-                        Schedule Visit
-                      </Link>
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  );
+                })}
               </motion.div>
             )}
           </AnimatePresence>
