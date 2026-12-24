@@ -69,7 +69,7 @@ export default function ReportsPage() {
           {cards.map((c, idx) => {
             const Icon = c.icon;
             return (
-              <SpringCard key={c.label} delay={idx * 0.04} className="p-5">
+              <SpringCard key={c.label} delay={idx * 0.04} interactive className="p-5">
                 <div className="flex items-center justify-between text-stone-500">
                   <span className="text-xs font-medium">{c.label}</span>
                   <Icon className="h-4 w-4 text-stone-400" />

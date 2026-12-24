@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { motion } from "motion/react";
 import { BadgeIndianRupee, Plus, Wallet } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
@@ -259,9 +260,12 @@ export default function DealsPage() {
                   </div>
 
                   <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
-                    <div
-                      style={{ width: `${pct}%` }}
-                      className="h-full rounded-full bg-emerald-900 transition-all duration-300"
+                    <motion.div
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                      style={{ width: `${pct}%`, originX: 0 }}
+                      className="h-full rounded-full bg-emerald-900"
                     />
                   </div>
                 </SpringCard>

@@ -17,6 +17,7 @@ import {
   BadgeIndianRupee,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { LandingPage } from "@/components/LandingPage";
 import { useBroker } from "@/context/BrokerContext";
 import { PageWrapper, SpringCard, TactileButton } from "@/components/MotionPrimitives";
 import { useToast } from "@/components/ToastProvider";
@@ -75,7 +76,7 @@ interface DashboardData {
 }
 
 export default function DashboardPage() {
-  const { broker, t } = useBroker();
+  const { broker, loading: brokerLoading, t } = useBroker();
   const { toast } = useToast();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -96,6 +97,10 @@ export default function DashboardPage() {
       loadDashboard();
     }
   }, [broker, loadDashboard]);
+
+  if (!brokerLoading && !broker) {
+    return <LandingPage />;
+  }
 
   const markFollowupDone = async (leadId: number) => {
     if (busyId === leadId) return;

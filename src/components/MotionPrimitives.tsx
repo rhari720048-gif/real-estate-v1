@@ -41,22 +41,27 @@ export function SpringCard({
   className = "",
   delay = 0,
   onClick,
+  interactive = false,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   onClick?: () => void;
+  interactive?: boolean;
 }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, delay, ease: SMOOTH_EASE }}
+      whileHover={onClick || interactive ? { y: -2 } : undefined}
       onClick={onClick}
       className={`rounded-xl border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors ${
         onClick
           ? "cursor-pointer hover:border-stone-300 hover:bg-stone-50/40"
-          : ""
+          : interactive
+            ? "hover:border-stone-300"
+            : ""
       } ${className}`}
     >
       {children}
@@ -94,6 +99,7 @@ export function TactileButton({
       type={type}
       disabled={disabled}
       onClick={onClick}
+      whileHover={disabled ? undefined : { y: -1 }}
       whileTap={disabled ? undefined : { scale: 0.975 }}
       transition={{ duration: 0.08 }}
       className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[38px] ${styles[variant]} ${className}`}

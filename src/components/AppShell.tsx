@@ -118,11 +118,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                   />
                 )}
                 <Icon
-                  className={`h-4 w-4 ${
+                  className={`h-4 w-4 transition-transform duration-150 ${
                     active ? "text-emerald-800" : "text-stone-400"
                   }`}
                 />
-                <span>{item.label}</span>
+                <motion.span
+                  whileHover={{ x: 2 }}
+                  transition={{ duration: 0.12 }}
+                >
+                  {item.label}
+                </motion.span>
               </Link>
             );
           })}
