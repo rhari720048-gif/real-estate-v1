@@ -3,7 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { Building2, Sparkles, ShieldCheck, ArrowRight, Eye, EyeOff } from "lucide-react";
+import {
+  Building2,
+  Sparkles,
+  ShieldCheck,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  TrendingUp,
+} from "lucide-react";
 import { useBroker } from "@/context/BrokerContext";
 import { LUXURY_SPRING, TactileButton } from "@/components/MotionPrimitives";
 
@@ -63,64 +72,122 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
-      {/* Left Hero Panel */}
+    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50">
+      {/* Left Architectural Hero Panel */}
       <motion.div
         initial={{ opacity: 0, x: -24 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5 }}
-        className="relative flex flex-col justify-between bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-900 p-8 sm:p-12 lg:w-1/2 text-white overflow-hidden"
+        className="relative flex flex-col justify-between bg-slate-950 p-8 sm:p-12 lg:w-[52%] text-white overflow-hidden"
       >
-        <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-emerald-400/15 blur-3xl" />
-        <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-teal-300/15 blur-3xl" />
+        {/* Subtle Architectural Background Image */}
+        <img
+          src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80"
+          alt="Luxury Real Estate"
+          className="absolute inset-0 h-full w-full object-cover opacity-25 scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-teal-950/95 via-slate-950/90 to-emerald-950/90" />
+        <div className="absolute -top-28 -right-28 h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl" />
+        <div className="absolute -bottom-28 -left-28 h-96 w-96 rounded-full bg-teal-400/15 blur-3xl" />
 
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 font-black text-xl">
-            GZ
+        {/* Brand Header */}
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 font-black text-xl shadow-lg shadow-emerald-500/25">
+              GZ
+            </div>
+            <div>
+              <p className="text-lg font-extrabold tracking-tight text-white">
+                GEN-Z Neural-X
+              </p>
+              <p className="text-xs font-medium text-emerald-300">
+                Simple Real Estate Broker Manager
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-lg font-extrabold tracking-tight">
-              GEN-Z Neural-X
-            </p>
-            <p className="text-xs text-emerald-200">
-              Simple Real Estate Broker Manager
-            </p>
-          </div>
+          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-200 border border-white/15 backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            Live Demo Ready
+          </span>
         </div>
 
-        <div className="relative z-10 my-10 space-y-5 max-w-md">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 border border-white/15">
+        {/* Hero Copy */}
+        <div className="relative z-10 my-10 space-y-6 max-w-lg">
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-4 py-1.5 text-xs font-semibold text-emerald-300 border border-emerald-400/25 backdrop-blur-md">
             <Sparkles className="h-3.5 w-3.5" />
-            Built for Independent Brokers & Small Teams
+            Built for Independent Brokers &amp; Property Consultants
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
-            One broker. One simple dashboard. All business in one place.
+
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.1] text-white">
+            One broker. <br />
+            <span className="bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text text-transparent">
+              One simple dashboard.
+            </span>
           </h1>
-          <p className="text-sm sm:text-base text-teal-100/90 leading-relaxed">
-            Manage listings, buyer & tenant enquiries, smart property matching,
-            site visits, and commission tracking — fast, mobile-first, and
-            clutter-free.
+
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Manage properties, buyer &amp; tenant enquiries, smart property
+            matching, site visits, and commission tracking — fast, mobile-first,
+            and zero enterprise clutter.
           </p>
+
+          {/* Floating Feature Pills */}
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <motion.div
+              whileHover={{ y: -2 }}
+              className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-md"
+            >
+              <TrendingUp className="h-5 w-5 text-emerald-400 mb-1.5" />
+              <p className="text-xs font-bold text-white">Smart Property Match</p>
+              <p className="text-[11px] text-slate-400">
+                Instant budget &amp; area scoring
+              </p>
+            </motion.div>
+            <motion.div
+              whileHover={{ y: -2 }}
+              className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-md"
+            >
+              <CheckCircle2 className="h-5 w-5 text-teal-300 mb-1.5" />
+              <p className="text-xs font-bold text-white">Commission Tracker</p>
+              <p className="text-[11px] text-slate-400">
+                Agreed, received &amp; pending
+              </p>
+            </motion.div>
+          </div>
         </div>
 
-        <div className="relative z-10 flex flex-wrap items-center gap-4 text-xs text-emerald-200/90">
+        {/* Footer Badges */}
+        <div className="relative z-10 flex flex-wrap items-center gap-5 text-xs font-medium text-slate-300">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4" /> Isolated Broker Workspaces
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            Isolated Broker Workspaces
           </span>
           <span className="flex items-center gap-1.5">
-            <Building2 className="h-4 w-4" /> English & தமிழ் Ready
+            <Building2 className="h-4 w-4 text-emerald-400" />
+            English &amp; தமிழ் Bilingual
           </span>
         </div>
       </motion.div>
 
-      {/* Right Auth Form */}
-      <div className="flex flex-1 items-center justify-center p-6 sm:p-12">
+      {/* Right Auth Form Panel */}
+      <div className="flex flex-1 items-center justify-center p-6 sm:p-12 bg-gradient-to-br from-slate-50 via-white to-teal-50/40">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={LUXURY_SPRING}
-          className="w-full max-w-md rounded-3xl border border-slate-200/90 bg-white/95 p-7 sm:p-8 shadow-xl shadow-slate-900/5"
+          className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-7 sm:p-9 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.12)] backdrop-blur-xl"
         >
+          <div className="mb-6">
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+              {mode === "login" ? "Welcome back" : "Create your workspace"}
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              {mode === "login"
+                ? "Sign in to manage your properties, leads & deals"
+                : "Get started in 30 seconds — no credit card needed"}
+            </p>
+          </div>
+
           {/* Mode Switcher */}
           <div className="mb-6 grid grid-cols-2 rounded-2xl bg-slate-100 p-1">
             {(["login", "register"] as const).map((m) => (
@@ -132,7 +199,7 @@ export default function LoginPage() {
                   setError("");
                 }}
                 className={`relative rounded-xl py-2.5 text-sm font-bold transition-colors cursor-pointer ${
-                  mode === m ? "text-teal-900" : "text-slate-500"
+                  mode === m ? "text-teal-900" : "text-slate-500 hover:text-slate-700"
                 }`}
               >
                 {mode === m && (
@@ -162,7 +229,7 @@ export default function LoginPage() {
               {mode === "register" && (
                 <>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-700">
+                    <label className="mb-1.5 block text-xs font-bold text-slate-700">
                       Full Name
                     </label>
                     <input
@@ -171,12 +238,12 @@ export default function LoginPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Karthik Sundaram"
-                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-600/10"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-slate-700">
+                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
                         Business Name
                       </label>
                       <input
@@ -184,11 +251,11 @@ export default function LoginPage() {
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
                         placeholder="GEN-Z Realty"
-                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-600/10"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-slate-700">
+                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
                         Phone
                       </label>
                       <input
@@ -196,7 +263,7 @@ export default function LoginPage() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 98401 23456"
-                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-600/10"
                       />
                     </div>
                   </div>
@@ -204,7 +271,7 @@ export default function LoginPage() {
               )}
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-bold text-slate-700">
                   Email Address
                 </label>
                 <input
@@ -213,12 +280,12 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="broker@example.com"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-600/10"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-bold text-slate-700">
                   Password
                 </label>
                 <div className="relative">
@@ -229,7 +296,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 pr-10 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-600/10"
                   />
                   <button
                     type="button"
@@ -259,7 +326,7 @@ export default function LoginPage() {
               <TactileButton
                 type="submit"
                 disabled={submitting}
-                className="w-full"
+                className="w-full mt-2"
               >
                 {submitting
                   ? "Please wait..."
@@ -275,7 +342,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={fillDemo}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2.5 text-xs font-bold text-teal-800 hover:bg-teal-100/70 transition-colors cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-gradient-to-r from-teal-50 to-emerald-50 px-4 py-3 text-xs font-bold text-teal-900 hover:from-teal-100 hover:to-emerald-100 transition-all cursor-pointer shadow-xs"
             >
               <Sparkles className="h-4 w-4 text-teal-600" />
               Fill Demo Broker Credentials (Client Preview)
