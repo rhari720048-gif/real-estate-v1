@@ -319,119 +319,124 @@ export function LandingPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 space-y-14">
-        {/* Split Editorial Hero + Interactive Featured Spotlight */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: SMOOTH_EASE }}
-            className="lg:col-span-6 space-y-6"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-xs font-medium text-emerald-900">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              Curated Residential &amp; Commercial Listings
-            </div>
+      {/* Full-Bleed Atmospheric Hero with Featured Property Background */}
+      <section className="relative w-full overflow-hidden bg-stone-950">
+        {/* Full-Bleed Background Image */}
+        <div className="absolute inset-0">
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={currentSpot?.id ?? "default-hero"}
+              src={currentSpot?.photos?.[0] || DEFAULT_PHOTO}
+              alt={currentSpot?.title ?? "Featured Property"}
+              initial={{ opacity: 0.35, scale: 1.05 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0.35 }}
+              transition={{ duration: 0.65, ease: SMOOTH_EASE }}
+              className="h-full w-full object-cover"
+            />
+          </AnimatePresence>
+          {/* Directional + Vertical Scrims for High Contrast */}
+          <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/65 to-stone-950/35" />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-stone-950/30" />
+        </div>
 
-            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1] text-stone-900">
-              Discover spaces{" "}
-              <span className="text-emerald-900">worth coming home to.</span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-lg">
-              Explore verified apartments, independent villas, plots, and
-              commercial spaces. Compare EMI estimates, shortlist favorites, and
-              book a direct site visit with{" "}
-              {broker?.name ?? "our property advisor"}.
-            </p>
-
-            {/* Quick Search & Filter Box */}
-            <div className="rounded-2xl border border-stone-200/90 bg-white p-3 shadow-[0_12px_32px_-12px_rgba(28,25,23,0.1)] space-y-2.5">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by location or property (e.g. Anna Nagar, Villa)..."
-                  className="w-full rounded-lg border border-stone-200 bg-stone-50/60 pl-9 pr-3 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:bg-white"
-                />
+        {/* Hero Foreground Container */}
+        <div className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.38, ease: SMOOTH_EASE }}
+              className="lg:col-span-7 space-y-6"
+            >
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3.5 py-1 text-xs font-medium text-white">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Curated Residential &amp; Commercial Listings
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <CustomSelect
-                  compact
-                  value={txFilter}
-                  onChange={(v) => setTxFilter(v as "all" | "sale" | "rent")}
-                  options={[
-                    { value: "all", label: "Buy & Rent" },
-                    { value: "sale", label: "For Sale" },
-                    { value: "rent", label: "For Rent" },
-                  ]}
-                />
-                <CustomSelect
-                  compact
-                  value={typeFilter}
-                  onChange={setTypeFilter}
-                  options={[
-                    { value: "all", label: "All Types" },
-                    { value: "apartment", label: "Apartment" },
-                    { value: "villa", label: "Villa" },
-                    { value: "house", label: "House" },
-                    { value: "plot", label: "Plot / Land" },
-                    { value: "commercial", label: "Commercial" },
-                  ]}
-                />
-                <CustomSelect
-                  compact
-                  value={budgetFilter}
-                  onChange={setBudgetFilter}
-                  options={[
-                    { value: "all", label: "Any Budget" },
-                    { value: "under_50l", label: "Under ₹50L" },
-                    { value: "50l_1cr", label: "₹50L – ₹1Cr" },
-                    { value: "1cr_2cr", label: "₹1Cr – ₹2Cr" },
-                    { value: "above_2cr", label: "Above ₹2Cr" },
-                  ]}
-                />
-                <a
-                  href="#properties-section"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 transition-colors tabular-nums"
-                >
-                  {filteredProperties.length} Matches
-                </a>
+
+              <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight leading-[1.08] text-white">
+                Discover spaces{" "}
+                <span className="text-emerald-300">worth coming home to.</span>
+              </h1>
+
+              <p className="text-sm sm:text-base text-stone-200 leading-relaxed max-w-xl">
+                Explore verified apartments, independent villas, plots, and
+                commercial spaces. Compare EMI estimates, shortlist favorites,
+                and book a direct site visit with{" "}
+                {broker?.name ?? "our property advisor"}.
+              </p>
+
+              {/* Floating Frosted Search & Filter Bar */}
+              <div className="rounded-2xl border border-white/20 bg-white/95 backdrop-blur-md p-3.5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.45)] space-y-2.5">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by location or property (e.g. Anna Nagar, Villa)..."
+                    className="w-full rounded-lg border border-stone-200 bg-stone-50/70 pl-9 pr-3 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-800 focus:bg-white"
+                  />
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <CustomSelect
+                    compact
+                    value={txFilter}
+                    onChange={(v) => setTxFilter(v as "all" | "sale" | "rent")}
+                    options={[
+                      { value: "all", label: "Buy & Rent" },
+                      { value: "sale", label: "For Sale" },
+                      { value: "rent", label: "For Rent" },
+                    ]}
+                  />
+                  <CustomSelect
+                    compact
+                    value={typeFilter}
+                    onChange={setTypeFilter}
+                    options={[
+                      { value: "all", label: "All Types" },
+                      { value: "apartment", label: "Apartment" },
+                      { value: "villa", label: "Villa" },
+                      { value: "house", label: "House" },
+                      { value: "plot", label: "Plot / Land" },
+                      { value: "commercial", label: "Commercial" },
+                    ]}
+                  />
+                  <CustomSelect
+                    compact
+                    value={budgetFilter}
+                    onChange={setBudgetFilter}
+                    options={[
+                      { value: "all", label: "Any Budget" },
+                      { value: "under_50l", label: "Under ₹50L" },
+                      { value: "50l_1cr", label: "₹50L – ₹1Cr" },
+                      { value: "1cr_2cr", label: "₹1Cr – ₹2Cr" },
+                      { value: "above_2cr", label: "Above ₹2Cr" },
+                    ]}
+                  />
+                  <a
+                    href="#properties-section"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 transition-colors tabular-nums"
+                  >
+                    {filteredProperties.length} Matches
+                  </a>
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
 
-          {/* Interactive Featured Property Spotlight Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08, ease: SMOOTH_EASE }}
-            className="lg:col-span-6"
-          >
-            {loading || !currentSpot ? (
-              <SkeletonBlock className="h-[380px] rounded-2xl" />
-            ) : (
-              <div className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_20px_50px_-14px_rgba(28,25,23,0.14)]">
-                <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-stone-100">
-                  <AnimatePresence mode="wait">
-                    <motion.img
-                      key={currentSpot.id}
-                      src={currentSpot.photos?.[0] || DEFAULT_PHOTO}
-                      alt={currentSpot.title}
-                      initial={{ opacity: 0.4, scale: 1.04 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0.4 }}
-                      transition={{ duration: 0.45, ease: SMOOTH_EASE }}
-                      className="h-full w-full object-cover"
-                    />
-                  </AnimatePresence>
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent" />
-
-                  <div className="absolute top-4 inset-x-4 flex items-center justify-between">
-                    <span className="rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-950 shadow-xs">
+            {/* Compact Frosted Spotlight Caption & Carousel Controls */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.08, ease: SMOOTH_EASE }}
+              className="lg:col-span-5 lg:justify-self-end w-full lg:max-w-sm"
+            >
+              {loading || !currentSpot ? (
+                <div className="h-36 rounded-2xl border border-white/15 bg-stone-900/60 backdrop-blur-md animate-pulse" />
+              ) : (
+                <div className="rounded-2xl border border-white/20 bg-stone-950/60 backdrop-blur-md p-4 text-white shadow-[0_20px_50px_-14px_rgba(0,0,0,0.45)] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-200">
                       Featured · For {currentSpot.transactionType}
                     </span>
                     {spotlightList.length > 1 && (
@@ -446,9 +451,9 @@ export function LandingPage() {
                                 spotlightList.length
                             )
                           }
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-stone-800 hover:bg-white cursor-pointer shadow-xs transition-transform active:scale-95"
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer transition-transform active:scale-95"
                         >
-                          <ChevronLeft className="h-4 w-4" />
+                          <ChevronLeft className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
@@ -456,9 +461,9 @@ export function LandingPage() {
                           onClick={() =>
                             setSpotIdx((i) => (i + 1) % spotlightList.length)
                           }
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-stone-800 hover:bg-white cursor-pointer shadow-xs transition-transform active:scale-95"
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer transition-transform active:scale-95"
                         >
-                          <ChevronRight className="h-4 w-4" />
+                          <ChevronRight className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     )}
@@ -467,22 +472,23 @@ export function LandingPage() {
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentSpot.id}
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.25 }}
-                      className="absolute bottom-4 inset-x-4 text-white flex items-end justify-between gap-4"
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.22 }}
+                      className="flex items-end justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-xl font-semibold tabular-nums">
+                        <p className="text-xl font-semibold tabular-nums text-white">
                           {formatCompactINR(currentSpot.price)}
                           {currentSpot.transactionType === "rent" ? " /mo" : ""}
                         </p>
-                        <p className="text-sm font-medium truncate">
+                        <p className="text-sm font-medium text-stone-100 truncate">
                           {currentSpot.title}
                         </p>
-                        <p className="text-xs text-stone-200 flex items-center gap-1 mt-0.5">
-                          <MapPin className="h-3 w-3" /> {currentSpot.location}
+                        <p className="text-xs text-stone-300 flex items-center gap-1 mt-0.5 truncate">
+                          <MapPin className="h-3 w-3 shrink-0 text-emerald-300" />
+                          {currentSpot.location}
                         </p>
                       </div>
                       <button
@@ -494,37 +500,40 @@ export function LandingPage() {
                       </button>
                     </motion.div>
                   </AnimatePresence>
-                </div>
 
-                {spotlightList.length > 1 && (
-                  <div className="flex items-center justify-between px-4 py-3 bg-white">
-                    <span className="text-[11px] font-medium text-stone-500">
-                      {currentSpot.area || "Verified Listing"}
-                      {currentSpot.bedrooms
-                        ? ` · ${currentSpot.bedrooms} Beds`
-                        : ""}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {spotlightList.map((item, idx) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-label={`Show ${item.title}`}
-                          onClick={() => setSpotIdx(idx)}
-                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                            spotIdx === idx
-                              ? "w-5 bg-emerald-900"
-                              : "w-1.5 bg-stone-300 hover:bg-stone-400"
-                          }`}
-                        />
-                      ))}
+                  {spotlightList.length > 1 && (
+                    <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                      <span className="text-[11px] text-stone-300">
+                        {currentSpot.area || "Verified Listing"}
+                        {currentSpot.bedrooms
+                          ? ` · ${currentSpot.bedrooms} Beds`
+                          : ""}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {spotlightList.map((item, idx) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            aria-label={`Show ${item.title}`}
+                            onClick={() => setSpotIdx(idx)}
+                            className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                              spotIdx === idx
+                                ? "w-5 bg-emerald-400"
+                                : "w-1.5 bg-white/30 hover:bg-white/50"
+                            }`}
+                          />
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </motion.div>
-        </section>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 space-y-14">
 
         {/* Trust Pillars Strip */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
