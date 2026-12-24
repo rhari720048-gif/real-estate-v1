@@ -10,6 +10,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
 import { useBroker } from "@/context/BrokerContext";
 import {
   ModalShell,
@@ -141,25 +142,21 @@ export default function VisitsPage() {
   return (
     <AppShell>
       <PageWrapper>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200/80 pb-5">
-          <div>
-            <p className="text-xs font-medium text-neutral-500">
-              {t.visits.subtitle}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
-              {t.visits.title}
-            </h1>
-          </div>
-          <TactileButton
-            onClick={() => {
-              setError("");
-              setFormOpen(true);
-            }}
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {t.visits.add}
-          </TactileButton>
-        </div>
+        <PageHeader
+          title={t.visits.title}
+          subtitle={t.visits.subtitle}
+          action={
+            <TactileButton
+              onClick={() => {
+                setError("");
+                setFormOpen(true);
+              }}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {t.visits.add}
+            </TactileButton>
+          }
+        />
 
         <div className="flex gap-1.5">
           {(["upcoming", "completed"] as const).map((tb) => (

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Building2, BadgeIndianRupee, Clock, CheckCircle2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
 import { useBroker } from "@/context/BrokerContext";
 import { PageWrapper, SpringCard } from "@/components/MotionPrimitives";
 import { formatCompactINR, formatINR } from "@/lib/format";
@@ -62,14 +63,7 @@ export default function ReportsPage() {
   return (
     <AppShell>
       <PageWrapper>
-        <div className="border-b border-neutral-200/80 pb-5">
-          <p className="text-xs font-medium text-neutral-500">
-            {t.reports.subtitle}
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
-            {t.reports.title}
-          </h1>
-        </div>
+        <PageHeader title={t.reports.title} subtitle={t.reports.subtitle} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {cards.map((c, idx) => {

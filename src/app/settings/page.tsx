@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { LogOut, Save } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
 import { useBroker } from "@/context/BrokerContext";
 import {
   PageWrapper,
@@ -62,14 +63,7 @@ export default function SettingsPage() {
   return (
     <AppShell>
       <PageWrapper>
-        <div className="border-b border-neutral-200/80 pb-5">
-          <p className="text-xs font-medium text-neutral-500">
-            {t.settings.subtitle}
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
-            {t.settings.title}
-          </h1>
-        </div>
+        <PageHeader title={t.settings.title} subtitle={t.settings.subtitle} />
 
         <div className="max-w-2xl space-y-5">
           <SpringCard className="p-6">

@@ -9,6 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
 import { useBroker } from "@/context/BrokerContext";
 import {
   ModalShell,
@@ -171,20 +172,16 @@ export default function LeadsPage() {
   return (
     <AppShell>
       <PageWrapper>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200/80 pb-5">
-          <div>
-            <p className="text-xs font-medium text-neutral-500">
-              {t.leads.subtitle}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
-              {t.leads.title}
-            </h1>
-          </div>
-          <TactileButton onClick={() => setFormOpen(true)}>
-            <Plus className="h-3.5 w-3.5" />
-            {t.leads.add}
-          </TactileButton>
-        </div>
+        <PageHeader
+          title={t.leads.title}
+          subtitle={t.leads.subtitle}
+          action={
+            <TactileButton onClick={() => setFormOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              {t.leads.add}
+            </TactileButton>
+          }
+        />
 
         <SpringCard className="p-2.5 overflow-x-auto">
           <div className="flex gap-1.5 min-w-max">

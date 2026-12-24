@@ -229,7 +229,9 @@ export default function DashboardPage() {
                 {data.followupsDue.map((f) => (
                   <div
                     key={f.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-neutral-50/60 transition-colors"
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-neutral-50/60 transition-colors border-l-2 ${
+                      f.isOverdue ? "border-l-red-500" : "border-l-amber-400"
+                    }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
