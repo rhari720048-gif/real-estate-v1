@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   Compass,
   Home,
-  LayoutDashboard,
   Building2,
   MapPinOff,
 } from "lucide-react";
@@ -225,11 +224,11 @@ export default function NotFoundPage() {
 
             <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}>
               <Link
-                href="/dashboard"
+                href="/#properties-section"
                 className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-medium text-stone-800 hover:bg-stone-50 transition-colors"
               >
-                <LayoutDashboard className="h-4 w-4 text-emerald-900" />
-                Broker Dashboard
+                <Building2 className="h-4 w-4 text-emerald-900" />
+                Browse Properties
               </Link>
             </motion.div>
 
@@ -245,7 +244,7 @@ export default function NotFoundPage() {
             </motion.button>
           </motion.div>
 
-          {/* Quick Jump Strip */}
+          {/* Quick Jump Strip (Public routes only) */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -259,8 +258,7 @@ export default function NotFoundPage() {
             {[
               { href: "/#properties-section", label: "Browse Properties" },
               { href: "/#enquiry-form", label: "Submit Enquiry" },
-              { href: "/properties", label: "Manage Listings" },
-              { href: "/leads", label: "Leads Board" },
+              { href: "/login", label: "Broker Login" },
             ].map((item) => (
               <Link
                 key={item.href}
