@@ -7,18 +7,20 @@ import { X } from "lucide-react";
 
 export const LUXURY_SPRING = {
   type: "spring" as const,
-  stiffness: 400,
-  damping: 30,
-  mass: 0.75,
+  stiffness: 440,
+  damping: 34,
+  mass: 0.85,
 };
 
 export const DRAWER_SPRING = {
   type: "spring" as const,
-  stiffness: 320,
-  damping: 34,
+  stiffness: 360,
+  damping: 36,
+  mass: 0.9,
 };
 
-export const SMOOTH_EASE = [0.16, 1, 0.3, 1] as const;
+// Apple iOS / macOS sheet deceleration curve
+export const SMOOTH_EASE = [0.32, 0.72, 0, 1] as const;
 
 export function MotionRoot({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
@@ -27,9 +29,9 @@ export function MotionRoot({ children }: { children: ReactNode }) {
 export function PageWrapper({ children }: { children: ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+      initial={{ opacity: 0, y: 10, scale: 0.992 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.34, ease: SMOOTH_EASE }}
       className="space-y-6"
     >
       {children}
@@ -146,17 +148,18 @@ export function ModalShell({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.22, ease: SMOOTH_EASE }}
             onClick={onClose}
-            className="fixed inset-0 bg-stone-950/45 backdrop-blur-[4px]"
+            className="fixed inset-0 bg-stone-950/35 backdrop-blur-md"
           />
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            initial={{ opacity: 0, y: 24, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
+            exit={{ opacity: 0, y: 16, scale: 0.95 }}
             transition={LUXURY_SPRING}
-            className={`relative z-10 w-full ${maxWidth} max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl`}
+            className={`relative z-10 w-full ${maxWidth} max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-stone-200/90 bg-white/95 backdrop-blur-xl p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.28)]`}
           >
+            <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-stone-300 sm:hidden" />
             <div className="mb-5 flex items-center justify-between border-b border-stone-100 pb-3.5">
               <h3 className="text-base font-semibold text-stone-900">
                 {title}
