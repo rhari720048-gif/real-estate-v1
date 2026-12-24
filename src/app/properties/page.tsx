@@ -95,6 +95,15 @@ export default function PropertiesPage() {
     return () => clearTimeout(timer);
   }, [loadProperties]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("new") === "1") {
+        openCreate();
+      }
+    }
+  }, []);
+
   const openCreate = () => {
     setEditing(null);
     setTitle("");
@@ -308,19 +317,21 @@ export default function PropertiesPage() {
                       {p.transactionType}
                     </span>
                   </div>
+                  <div className="absolute bottom-3 left-3 rounded-lg bg-white/95 backdrop-blur-sm px-2.5 py-1 shadow-sm">
+                    <p className="text-sm font-semibold text-stone-900 tabular-nums">
+                      {formatCompactINR(p.price)}
+                      {p.transactionType === "rent" ? (
+                        <span className="text-[11px] font-normal text-stone-500">
+                          {" "}
+                          /mo
+                        </span>
+                      ) : null}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="p-4 flex-1 flex flex-col">
-                  <p className="text-lg font-semibold text-stone-900 tabular-nums">
-                    {formatCompactINR(p.price)}
-                    {p.transactionType === "rent" ? (
-                      <span className="text-xs font-normal text-stone-500">
-                        {" "}
-                        /mo
-                      </span>
-                    ) : null}
-                  </p>
-                  <h3 className="mt-1 text-sm font-medium text-stone-900 line-clamp-1">
+                  <h3 className="text-sm font-semibold text-stone-900 line-clamp-1">
                     {p.title}
                   </h3>
                   <p className="mt-1 flex items-center gap-1 text-xs text-stone-500">

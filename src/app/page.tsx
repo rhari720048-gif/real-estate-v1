@@ -160,29 +160,76 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <PageWrapper>
-        {/* Clean Executive Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200/80 pb-5">
-          <div>
-            <p className="text-xs font-medium text-stone-500">{t.tagline}</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">
-              {t.dashboard.welcome}, {broker?.name?.split(" ")[0]}
-            </h1>
-          </div>
+        {/* Executive Hero Spotlight Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="relative overflow-hidden rounded-2xl bg-emerald-950 p-6 sm:p-7 text-white shadow-[0_8px_30px_-8px_rgba(6,78,59,0.35)]"
+        >
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
+              backgroundSize: "32px 32px",
+            }}
+          />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-700/60 bg-emerald-900/60 px-3 py-1 text-[11px] font-medium text-emerald-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                {broker?.businessName} ·{" "}
+                {new Date().toLocaleDateString("en-IN", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                })}
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+                {t.dashboard.welcome}, {broker?.name?.split(" ")[0]}
+              </h1>
+              <p className="text-xs sm:text-sm text-emerald-200/85 tabular-nums">
+                {data
+                  ? `${data.stats.followupsToday} follow-up(s) due today · ${data.stats.upcomingVisits} upcoming site visit(s) · ${formatCompactINR(data.commission.received)} commission collected`
+                  : t.tagline}
+              </p>
+            </div>
 
-          {data && data.notifications.length > 0 && (
-            <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-900">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Link
+                href="/properties?new=1"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-50 transition-colors shadow-sm"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {t.dashboard.addProperty}
+              </Link>
+              <Link
+                href="/leads?new=1"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/80 bg-emerald-900/70 px-4 py-2.5 text-xs font-medium text-white hover:bg-emerald-800/80 transition-colors"
+              >
+                <MessageSquareMore className="h-3.5 w-3.5" />
+                {t.dashboard.addEnquiry}
+              </Link>
+            </div>
+          </div>
+        </motion.div>
+
+        {data && data.notifications.length > 0 && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-900">
+            <div className="flex items-center gap-2.5">
               <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" />
               <span className="font-medium">{data.notifications[0].message}</span>
-              <button
-                type="button"
-                onClick={dismissNotifications}
-                className="ml-1 font-semibold text-amber-800 hover:underline cursor-pointer"
-              >
-                Dismiss
-              </button>
             </div>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={dismissNotifications}
+              className="font-semibold text-amber-800 hover:underline cursor-pointer shrink-0"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {/* 1. Top Summary KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

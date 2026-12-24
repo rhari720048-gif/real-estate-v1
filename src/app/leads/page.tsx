@@ -111,6 +111,15 @@ export default function LeadsPage() {
     loadData();
   }, [loadData]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("new") === "1") {
+        setFormOpen(true);
+      }
+    }
+  }, []);
+
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (saving) return;

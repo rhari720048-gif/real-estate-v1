@@ -8,6 +8,7 @@ import {
   Check,
   X,
   MapPin,
+  PhoneCall,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
@@ -81,6 +82,20 @@ export default function VisitsPage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const cid = sp.get("customerId");
+      const pid = sp.get("propertyId");
+      if (cid) setCustomerId(cid);
+      if (pid) setPropertyId(pid);
+      if (sp.get("new") === "1") {
+        setVisitDate(new Date().toISOString().split("T")[0]);
+        setFormOpen(true);
+      }
+    }
+  }, []);
 
   const handleSchedule = async (e: FormEvent) => {
     e.preventDefault();
@@ -227,74 +242,99 @@ export default function VisitsPage() {
             </p>
           </SpringCard>
         ) : (
-          <SpringCard className="divide-y divide-stone-100 overflow-hidden">
-            {filtered.map((v) => (
-              <div
-                key={v.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-5 hover:bg-stone-50/50 transition-colors"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-semibold text-stone-900">
-                      {v.customerName}
-                    </h3>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium capitalize text-stone-700">
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${statusDot(
-                          v.status
-                        )}`}
-                      />
-                      {v.status}
-                    </span>
-                  </div>
-                  <p className="text-xs font-medium text-stone-700">
-                    {v.propertyTitle}
-                  </p>
-                  <p className="text-xs text-stone-500 flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-stone-400" />
-                    {v.propertyLocation}
-                  </p>
-                  {v.notes && (
-                    <p className="text-xs text-stone-500 pt-0.5">{v.notes}</p>
-                  )}
-                </div>
+          <div className="space-y-3">
+            {filtered.map((v) => {
+              const dObj = new Date(v.visitDate + "T00:00:00");
+              const dayNum = Number.isNaN(dObj.getTime()) ? "—" : dObj.getDate();
+              const monthShort = Number.isNaN(dObj.getTime())
+                ? ""
+                : dObj.toLocaleDateString("en-IN", { month: "short" });
 
-                <div className="flex flex-wrap items-center gap-3 shrink-0">
-                  <div className="text-right tabular-nums">
-                    <p className="text-xs font-medium text-stone-900">
-                      {formatDate(v.visitDate)}
-                    </p>
-                    <p className="text-[11px] text-stone-500 flex items-center justify-end gap-1 mt-0.5">
-                      <Clock className="h-3 w-3" /> {v.visitTime}
-                    </p>
-                  </div>
-
-                  {v.status === "scheduled" && (
-                    <div className="flex gap-1.5">
-                      <button
-                        type="button"
-                        disabled={busyId === v.id}
-                        onClick={() => updateStatus(v.id, "completed")}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-900 px-2.5 text-xs font-medium text-white hover:bg-emerald-800 cursor-pointer disabled:opacity-50"
-                      >
-                        <Check className="h-3 w-3" />
-                        {t.visits.markCompleted}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === v.id}
-                        onClick={() => updateStatus(v.id, "cancelled")}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-600 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
-                      >
-                        <X className="h-3 w-3" />
-                        {t.visits.cancel}
-                      </button>
+              return (
+                <SpringCard
+                  key={v.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-5"
+                >
+                  <div className="flex items-start gap-4">
+                    {/* Calendar Date Badge */}
+                    <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50/70 text-emerald-950 tabular-nums">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
+                        {monthShort}
+                      </span>
+                      <span className="text-base font-bold leading-tight">
+                        {dayNum}
+                      </span>
                     </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </SpringCard>
+
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-semibold text-stone-900">
+                          {v.customerName}
+                        </h3>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium capitalize text-stone-700">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${statusDot(
+                              v.status
+                            )}`}
+                          />
+                          {v.status}
+                        </span>
+                        <span className="text-xs font-medium text-stone-500 flex items-center gap-1 tabular-nums">
+                          <Clock className="h-3 w-3 text-stone-400" />{" "}
+                          {v.visitTime}
+                        </span>
+                      </div>
+                      <p className="text-xs font-medium text-emerald-900">
+                        {v.propertyTitle}
+                      </p>
+                      <p className="text-xs text-stone-500 flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-stone-400" />
+                        {v.propertyLocation}
+                      </p>
+                      {v.notes && (
+                        <p className="text-xs text-stone-500 pt-0.5">
+                          {v.notes}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 sm:pl-4">
+                    <a
+                      href={`tel:${v.customerPhone}`}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+                    >
+                      <PhoneCall className="h-3 w-3 text-emerald-800" />
+                      Call
+                    </a>
+
+                    {v.status === "scheduled" && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busyId === v.id}
+                          onClick={() => updateStatus(v.id, "completed")}
+                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-900 px-2.5 text-xs font-medium text-white hover:bg-emerald-800 cursor-pointer disabled:opacity-50"
+                        >
+                          <Check className="h-3 w-3" />
+                          {t.visits.markCompleted}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === v.id}
+                          onClick={() => updateStatus(v.id, "cancelled")}
+                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-600 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
+                        >
+                          <X className="h-3 w-3" />
+                          {t.visits.cancel}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </SpringCard>
+              );
+            })}
+          </div>
         )}
 
         <ModalShell

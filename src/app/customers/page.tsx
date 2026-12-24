@@ -106,6 +106,15 @@ export default function CustomersPage() {
     return () => clearTimeout(timer);
   }, [loadCustomers]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("new") === "1") {
+        openCreate();
+      }
+    }
+  }, []);
+
   const openCreate = () => {
     setEditing(null);
     setName("");
@@ -534,8 +543,8 @@ export default function CustomersPage() {
                       ))}
                     </div>
                     <Link
-                      href="/visits"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-900 hover:underline"
+                      href={`/visits?new=1&customerId=${matchCustomer?.id ?? ""}&propertyId=${m.property.id}`}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-900 hover:underline"
                     >
                       <CalendarCheck2 className="h-3 w-3" />
                       Schedule Visit
